@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Twinkle, Twinkle, Little Star: @nodelyra/not-angka</title>
+    <style>
+      body { margin: 0; padding: 1rem; font-family: system-ui, sans-serif; }
+      #score { max-width: 56rem; margin: 0 auto; }
+    </style>
+  </head>
+  <body>
+    <div id="score"></div>
+
+    <!-- After `npm run build`; from npm use https://unpkg.com/@nodelyra/not-angka -->
+    <script src="../dist/nodelyra-player.global.js"></script>
+    <script>
+      fetch("./twinkle.json")
+        .then((response) => response.json())
+        .then((score) => NodelyraPlayer.createScorePlayer(document.getElementById("score"), score));
+    </script>
+  </body>
+</html>

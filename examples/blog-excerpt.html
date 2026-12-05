@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Numbered notation in a blog post: @nodelyra/not-angka</title>
+    <style>
+      body { margin: 0; padding: 1rem; font: 17px/1.6 Georgia, serif; }
+      article { max-width: 40rem; margin: 0 auto; }
+    </style>
+  </head>
+  <body>
+    <article>
+      <h1>Reading a numbered score</h1>
+      <p>Each digit is a scale degree. Here is the opening of a familiar tune, in C: press play to hear it.</p>
+
+      <!-- Paste the score JSON in a script tag; mountExcerpts() puts the player right after it. -->
+      <script type="application/json" data-not-angka>
+        {
+          "settings": { "key": "C", "time": "4/4", "tempo": 100 },
+          "measures": [
+            { "chords": [{ "root": "C" }] },
+            { "chords": [{ "root": "F" }, { "root": "C", "at": 960 }] },
+            { "barline": "final", "chords": [{ "root": "G" }, { "root": "C", "at": 960 }] }
+          ],
+          "parts": [{
+            "name": "Soprano",
+            "measures": [
+              { "events": [
+                { "type": "note", "degree": 1, "duration": 480, "lyrics": ["Twin-"] },
+                { "type": "note", "degree": 1, "duration": 480, "lyrics": ["kle"] },
+                { "type": "note", "degree": 5, "duration": 480, "lyrics": ["twin-"] },
+                { "type": "note", "degree": 5, "duration": 480, "lyrics": ["kle"] } ] },
+              { "events": [
+                { "type": "note", "degree": 6, "duration": 480, "lyrics": ["lit-"] },
+                { "type": "note", "degree": 6, "duration": 480, "lyrics": ["tle"] },
+                { "type": "note", "degree": 5, "duration": 960, "lyrics": ["star"] } ] },
+              { "events": [
+                { "type": "note", "degree": 4, "duration": 480 },
+                { "type": "note", "degree": 4, "duration": 480 },
+                { "type": "note", "degree": 3, "duration": 480 },
+                { "type": "note", "degree": 3, "duration": 480 } ] }
+            ]
+          }]
+        }
+      </script>
+
+      <p>The same page can hold as many excerpts as it needs; starting one stops the other.</p>
+    </article>
+
+    <!-- After `npm run build`; from npm use https://unpkg.com/@nodelyra/not-angka -->
+    <script defer src="../dist/nodelyra-player.global.js" onload="NodelyraPlayer.mountExcerpts()"></script>
+  </body>
+</html>

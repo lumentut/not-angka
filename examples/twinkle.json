@@ -1,0 +1,91 @@
+{
+  "title": "Twinkle, Twinkle, Little Star",
+  "settings": {"key": "C", "time": "4/4", "tempo": 100},
+  "measures": [
+    {"chords": [{"root": "C"}]},
+    {"chords": [{"root": "F"}, {"root": "C", "at": 960}]},
+    {"chords": [{"root": "F"}, {"root": "C", "at": 960}]},
+    {"chords": [{"root": "G"}, {"root": "C", "at": 960}]},
+    {"chords": [{"root": "C"}, {"root": "F", "at": 960}]},
+    {"chords": [{"root": "C"}, {"root": "G", "at": 960}]},
+    {"chords": [{"root": "C"}, {"root": "F", "at": 960}]},
+    {"chords": [{"root": "C"}, {"root": "G", "at": 960}]},
+    {"chords": [{"root": "C"}]},
+    {"chords": [{"root": "F"}, {"root": "C", "at": 960}]},
+    {"chords": [{"root": "F"}, {"root": "C", "at": 960}]},
+    {"chords": [{"root": "G"}, {"root": "C", "at": 960}], "barline": "final"}
+  ],
+  "parts": [
+    {
+      "name": "Melody",
+      "measures": [
+        {"events": [
+          {"type": "note", "degree": 1, "duration": 480, "lyrics": ["Twin-", "Then"]},
+          {"type": "note", "degree": 1, "duration": 480, "lyrics": ["kle", "the"]},
+          {"type": "note", "degree": 5, "duration": 480, "lyrics": ["twin-", "trav-"]},
+          {"type": "note", "degree": 5, "duration": 480, "lyrics": ["kle", "'ler"]}
+        ]},
+        {"events": [
+          {"type": "note", "degree": 6, "duration": 480, "lyrics": ["lit-", "in"]},
+          {"type": "note", "degree": 6, "duration": 480, "lyrics": ["tle", "the"]},
+          {"type": "note", "degree": 5, "duration": 960, "lyrics": ["star", "dark,"]}
+        ]},
+        {"events": [
+          {"type": "note", "degree": 4, "duration": 480, "lyrics": ["how", "thanks"]},
+          {"type": "note", "degree": 4, "duration": 480, "lyrics": ["I", "you"]},
+          {"type": "note", "degree": 3, "duration": 480, "lyrics": ["won-", "for"]},
+          {"type": "note", "degree": 3, "duration": 480, "lyrics": ["der", "your"]}
+        ]},
+        {"events": [
+          {"type": "note", "degree": 2, "duration": 480, "lyrics": ["what", "ti-"]},
+          {"type": "note", "degree": 2, "duration": 480, "lyrics": ["you", "ny"]},
+          {"type": "note", "degree": 1, "duration": 960, "lyrics": ["are", "spark."]}
+        ]},
+        {"events": [
+          {"type": "note", "degree": 5, "duration": 480, "lyrics": ["up", "Could"]},
+          {"type": "note", "degree": 5, "duration": 480, "lyrics": ["a-", "not"]},
+          {"type": "note", "degree": 4, "duration": 480, "lyrics": ["bove", "tell"]},
+          {"type": "note", "degree": 4, "duration": 480, "lyrics": ["the", "which"]}
+        ]},
+        {"events": [
+          {"type": "note", "degree": 3, "duration": 480, "lyrics": ["world", "way"]},
+          {"type": "note", "degree": 3, "duration": 480, "lyrics": ["so", "to"]},
+          {"type": "note", "degree": 2, "duration": 960, "lyrics": ["high", "go,"]}
+        ]},
+        {"events": [
+          {"type": "note", "degree": 5, "duration": 480, "lyrics": ["like", "if"]},
+          {"type": "note", "degree": 5, "duration": 480, "lyrics": ["a", "you"]},
+          {"type": "note", "degree": 4, "duration": 480, "lyrics": ["dia-", "did"]},
+          {"type": "note", "degree": 4, "duration": 480, "lyrics": ["mond", "not"]}
+        ]},
+        {"events": [
+          {"type": "note", "degree": 3, "duration": 480, "lyrics": ["in", "twin-"]},
+          {"type": "note", "degree": 3, "duration": 480, "lyrics": ["the", "kle"]},
+          {"type": "note", "degree": 2, "duration": 960, "lyrics": ["sky", "so."]}
+        ]},
+        {"events": [
+          {"type": "note", "degree": 1, "duration": 480, "lyrics": ["Twin-", "Twin-"]},
+          {"type": "note", "degree": 1, "duration": 480, "lyrics": ["kle", "kle"]},
+          {"type": "note", "degree": 5, "duration": 480, "lyrics": ["twin-", "twin-"]},
+          {"type": "note", "degree": 5, "duration": 480, "lyrics": ["kle", "kle"]}
+        ]},
+        {"events": [
+          {"type": "note", "degree": 6, "duration": 480, "lyrics": ["lit-", "lit-"]},
+          {"type": "note", "degree": 6, "duration": 480, "lyrics": ["tle", "tle"]},
+          {"type": "note", "degree": 5, "duration": 960, "lyrics": ["star", "star"]}
+        ]},
+        {"events": [
+          {"type": "note", "degree": 4, "duration": 480, "lyrics": ["how", "how"]},
+          {"type": "note", "degree": 4, "duration": 480, "lyrics": ["I", "I"]},
+          {"type": "note", "degree": 3, "duration": 480, "lyrics": ["won-", "won-"]},
+          {"type": "note", "degree": 3, "duration": 480, "lyrics": ["der", "der"]}
+        ]},
+        {"events": [
+          {"type": "note", "degree": 2, "duration": 480, "lyrics": ["what", "what"]},
+          {"type": "note", "degree": 2, "duration": 480, "lyrics": ["you", "you"]},
+          {"type": "note", "degree": 1, "duration": 960, "lyrics": ["are", "are"]}
+        ]}
+      ]
+    }
+  ]
+}

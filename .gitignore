@@ -1,0 +1,7 @@
+node_modules
+dist
+*.tsbuildinfo
+docs/.vitepress/dist
+docs/.vitepress/cache
+docs/public/nodelyra-player.global.js
+docs/public/twinkle.json

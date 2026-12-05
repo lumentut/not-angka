@@ -1,0 +1,80 @@
+{
+  "name": "@nodelyra/not-angka",
+  "version": "0.1.0",
+  "description": "Render Not Angka and SATB choir scores in the browser, with lyrics, chords and playback. Plain DOM and SVG, no framework.",
+  "homepage": "https://lumentut.github.io/not-angka/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lumentut/not-angka.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lumentut/not-angka/issues"
+  },
+  "keywords": [
+    "not angka",
+    "SATB",
+    "numbered notation",
+    "music notation",
+    "score",
+    "player",
+    "svg",
+    "web audio"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/esm/index.js",
+  "unpkg": "./dist/nodelyra-player.global.js",
+  "jsdelivr": "./dist/nodelyra-player.global.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json",
+    "./*": {
+      "types": "./dist/esm/*.d.ts",
+      "import": "./dist/esm/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json && node scripts/fix-extensions.mjs && vite build && vite build --config vite.lite.config.ts",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "prepack": "npm run build",
+    "docs:dev": "npm run build && node scripts/docs-assets.mjs && vitepress dev docs",
+    "docs:build": "npm run build && node scripts/docs-assets.mjs && vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@types/node": "^24.19.2",
+    "jsdom": "^31.0.1",
+    "typescript": "^5",
+    "vite": "^8.3.8",
+    "vitepress": "^1.6.4",
+    "vitest": "^5.1.1"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "zustand": "^5.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
