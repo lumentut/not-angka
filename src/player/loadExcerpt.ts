@@ -67,6 +67,17 @@ function dotRoom(page: Page): number {
   return Math.max(0, Math.ceil(beatDotRise(first) + DOT_RADIUS.downbeat + DOT_CLEARANCE - drawnTop(first)));
 }
 
+/**
+ * Where the beat dot's room goes: above the notation, which is the top of the sheet without a title
+ * block, but with one the gap under the block (grown only if the score's own is smaller), so the
+ * space above the title stays the plain padding.
+ */
+function withDotRoom(setup: PageSetup, room: number, header: boolean): { fitted: PageSetup; padding: Padding } {
+  if (!header) return { fitted: setup, padding: { ...EXCERPT_PADDING, top: EXCERPT_PADDING.top + room } };
+  const gap = Math.max(setup.header.title_gap, room);
+  return { fitted: { ...setup, header: { ...setup.header, title_gap: gap } }, padding: EXCERPT_PADDING };
+}
+
 /** Lays the excerpt out at `width` as one page, cut to its notation. */
 function layOut(json: ScoreJson, width: number, { header = false, size }: ExcerptLayout): LoadedScore {
   const { score, view: plain } = loadScore(json);
@@ -76,11 +87,11 @@ function layOut(json: ScoreJson, width: number, { header = false, size }: Excerp
   const input = { music, time: meta.time, pickup: meta.pickup, key: meta.key };
 
   const pages = paginate(input, excerptSetup(setup, width, TALL_SHEET_PX, EXCERPT_PADDING, header), lines);
-  const padding = { ...EXCERPT_PADDING, top: EXCERPT_PADDING.top + dotRoom(pages[0]) };
-  const final = excerptSetup(setup, width, 0, padding, header);
+  const { fitted, padding } = withDotRoom(setup, dotRoom(pages[0]), header);
+  const final = excerptSetup(fitted, width, 0, padding, header);
   const m = pageMetrics(final);
   const height = m.margin.top + reservedHeight(final, true, lines) + notationHeight(pages[0]) + m.margin.bottom;
-  return { score, view: { ...plain, setup: excerptSetup(setup, width, height, padding, header) }, pages };
+  return { score, view: { ...plain, setup: excerptSetup(fitted, width, height, padding, header) }, pages };
 }
 
 /** Whether the author placed line breaks of their own (page breaks are already removed). */

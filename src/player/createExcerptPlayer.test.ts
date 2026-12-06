@@ -77,6 +77,13 @@ describe("loadExcerpt", () => {
   it("keeps the title block when asked", () => {
     expect(loadExcerpt(SCORE, 500, { header: true }).view.setup.header.title_block).toBe(true);
   });
+
+  it("leaves the room of the beat dot between the title block and the notation, not above the title", () => {
+    const withTitle = loadExcerpt(SCORE, 500, { header: true }).view.setup;
+    const without = loadExcerpt(SCORE, 500).view.setup;
+    expect(withTitle.margins.top).toBeLessThan(without.margins.top);
+    expect(withTitle.header.title_gap).toBeGreaterThanOrEqual(without.margins.top - withTitle.margins.top);
+  });
 });
 
 describe("createExcerptPlayer", () => {
