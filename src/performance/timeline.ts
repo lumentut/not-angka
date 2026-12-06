@@ -1,6 +1,7 @@
 import { parseMeter, TICKS_PER_QUARTER, isValidPickup } from "../notation/time";
 import { toMidi } from "../notation/pitch";
 import type { Cue, PerformedNote, Performance, PlayedMeasure, TempoChange } from "../playback/types";
+import { chordNotes, CHORD_LEVEL_SHARE } from "./chordNotes";
 import { levelCurve } from "./dynamics";
 import type { PlaybackPart, PlaybackScore, WrittenNote } from "./model";
 import { playOrder } from "./playOrder";
@@ -127,6 +128,23 @@ function tempoChanges(score: PlaybackScore, played: PlayedMeasure[], indexes: nu
   return changes;
 }
 
+/**
+ * A score of one part has nothing to harmonize the melody but its chord symbols, so they sound
+ * under it, softer than the melody. With several parts the voices carry the harmony and chords stay silent.
+ */
+function accompaniment(
+  score: PlaybackScore,
+  played: readonly PlayedMeasure[],
+  indexes: readonly number[],
+  levelAt: (tick: number) => number,
+): PerformedNote[] {
+  if (score.parts.length !== 1) return [];
+  return chordNotes(score.measures, played, indexes, score.parts[0].id).map((note) => ({
+    ...note,
+    level: levelAt(note.start) * CHORD_LEVEL_SHARE,
+  }));
+}
+
 const byStartThenPart = (a: { start: number; part_id: string }, b: { start: number; part_id: string }) =>
   a.start - b.start || (a.part_id < b.part_id ? -1 : a.part_id > b.part_id ? 1 : 0);
 
@@ -144,10 +162,10 @@ export function buildPerformance(score: PlaybackScore): Performance {
   const indexes = playOrder(score.measures);
   const played = playedMeasures(score, meters, lengths, indexes, pickup);
   const levelAt = levelCurve(score.measures, played, indexes);
-  const notes = score.parts
+  const sung = score.parts
     .flatMap((part) => [...partNotes(score, part, played, indexes)])
-    .map((note) => ({ ...note, level: levelAt(note.start) }))
-    .sort(byStartThenPart);
+    .map((note) => ({ ...note, level: levelAt(note.start) }));
+  const notes = [...sung, ...accompaniment(score, played, indexes, levelAt)].sort(byStartThenPart);
   const cues = score.parts.flatMap((part) => partCues(part, played, indexes)).sort(byStartThenPart);
   return {
     tempo: score.tempo,
