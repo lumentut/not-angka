@@ -2,7 +2,7 @@
  * What the compiler reads: the part of a score that sounds, in a flat typed form (a port of
  * `backend/apps/playback/model.py`). The output is the `Performance` of `../playback/types`.
  */
-import type { PartKind } from "../schema/types";
+import type { Accidental, NoteLetter, PartKind } from "../schema/types";
 
 export type WrittenNote = {
   id: string;
@@ -15,6 +15,14 @@ export type WrittenNote = {
 };
 
 export type Dynamic = { at: number; level: string };
+/** A chord symbol in its bar: where it starts, its root, quality as written and optional slash bass. */
+export type ChordMark = {
+  at: number;
+  root: NoteLetter;
+  accidental: Accidental | null;
+  quality: string;
+  bass: { root: NoteLetter; accidental: Accidental | null } | null;
+};
 export type Hairpin = { at: number; shape: string; endMeasure: string; endAt: number };
 
 /** What a measure is for every part: its meter, bar line, repeat marks, key and dynamics. */
@@ -34,6 +42,8 @@ export type MeasureMark = {
   tempo: number | null;
   dynamics: Dynamic[];
   hairpins: Hairpin[];
+  /** Chord symbols in time order; they sound only under a score of one part. */
+  chords: ChordMark[];
 };
 
 export type PlaybackPart = {

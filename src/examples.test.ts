@@ -28,10 +28,17 @@ describe("the Twinkle, Twinkle, Little Star example", () => {
 
   it("plays 1 1 5 5 6 6 5 ... to the last 1, in tune and in time", () => {
     const performance = compilePerformance(normalizeScore(twinkle));
-    expect(performance.notes.slice(0, 7).map((n) => n.pitch)).toEqual([60, 60, 67, 67, 69, 69, 67]);
+    const sung = performance.notes.filter((n) => !n.event_id.startsWith("chord:"));
+    expect(sung.slice(0, 7).map((n) => n.pitch)).toEqual([60, 60, 67, 67, 69, 69, 67]);
     expect(performance.duration).toBe(12 * 1920);
-    const last = performance.notes.at(-1)!;
+    const last = sung.at(-1)!;
     expect([last.pitch, last.start + last.duration]).toEqual([60, performance.duration]);
+  });
+
+  it("plays its chords under the melody, as it is a score of one part", () => {
+    const performance = compilePerformance(normalizeScore(twinkle));
+    const firstBar = performance.notes.filter((n) => n.event_id.startsWith("chord:") && n.start === 0);
+    expect(firstBar.map((n) => n.pitch)).toEqual([36, 48, 52, 55]); // C: bass, then C E G
   });
 
   it("draws with both verses, the chords and the title", () => {
