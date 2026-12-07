@@ -18,7 +18,8 @@ import { DEFAULT_LABELS, type PlayerOptions, type ScorePlayer } from "./types";
 
 /**
  * The parts of the player that touch the outside world, so a test (or a server-side host) can
- * swap them: where the notes come from, the sound device, the timer, and the document.
+ * swap them: where the notes come from, the sound device, the timer, and the document. A host
+ * passes only the ones it replaces (for example `createOutput`, to give the player its own voice).
  */
 export type PlayerEnvironment = {
   document: Document;
@@ -48,8 +49,10 @@ export function createScorePlayer(
   target: HTMLElement,
   score: ScoreJson,
   options: PlayerOptions = {},
-  environment: PlayerEnvironment = browserEnvironment(target),
+  overrides: Partial<PlayerEnvironment> = {},
 ): ScorePlayer {
+  // Whatever the host does not replace is the browser's own (a host swaps just its sound device, say).
+  const environment: PlayerEnvironment = { ...browserEnvironment(target), ...overrides };
   const doc = environment.document;
   const labels = { ...DEFAULT_LABELS, ...options.labels };
   const store = createPlayerStore({ source: environment.source, createOutput: environment.createOutput, repeat: environment.repeat });

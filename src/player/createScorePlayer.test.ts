@@ -69,6 +69,20 @@ function setup(options = {}, score: ScoreJson = SCORE) {
   return { host, player, button, settle, ...fake };
 }
 
+describe("an environment that replaces only the sound device", () => {
+  it("plays through it, with the browser's own note source and timer for the rest", async () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    mounted.push(host);
+    const { output, played } = fakeEnvironment();
+    const player = createScorePlayer(host, SCORE, {}, { createOutput: () => output });
+    await player.play();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(played.length).toBeGreaterThan(0);
+    player.destroy();
+  });
+});
+
 afterEach(() => {
   mounted.splice(0).forEach((host) => host.remove());
   document.head.querySelectorAll("#nodelyra-player-styles").forEach((s) => s.remove());

@@ -36,7 +36,8 @@ const WAVEFORMS: Record<PartKind, OscillatorType> = {
   vocal: "sine",
 };
 
-const LEVEL = 0.18; // per note; several parts together stay below clipping
+/** The loudest a single note gets (at full level): several parts together stay below clipping. */
+export const NOTE_PEAK = 0.18;
 
 /** The click: a short high blip, higher and louder on the downbeat. */
 const CLICK = {
@@ -48,6 +49,32 @@ const ATTACK = 0.01;
 const RELEASE = 0.04;
 
 export const frequencyOf = (pitch: number) => 440 * 2 ** ((pitch - 69) / 12);
+
+/**
+ * How one note is sounded: it creates the note's audio nodes, starts them at `tone.at` (the
+ * context's clock) and connects them to `destination`, the bus of the note's part. The output owns
+ * everything after the bus (volumes, mute, the fade on stop), so any voice, a sine tone or a
+ * sampled instrument, gets them. A voice reaches the peak `NOTE_PEAK * tone.level` at most, so
+ * voices are equally loud and several parts stay below clipping.
+ */
+export type ToneVoice = (context: AudioContext, tone: ToneRequest, destination: AudioNode) => void;
+
+/** The default voice: one sine oscillator with a short envelope. */
+export const sineVoice: ToneVoice = (context, { pitch, at, duration, level, kind }, destination) => {
+  const oscillator = context.createOscillator();
+  const envelope = context.createGain();
+  const end = at + Math.max(duration, ATTACK + RELEASE);
+  oscillator.type = WAVEFORMS[kind];
+  oscillator.frequency.value = frequencyOf(pitch);
+  const peak = NOTE_PEAK * Math.min(1, Math.max(0, level));
+  envelope.gain.setValueAtTime(0, at);
+  envelope.gain.linearRampToValueAtTime(peak, at + ATTACK);
+  envelope.gain.setValueAtTime(peak, end - RELEASE);
+  envelope.gain.linearRampToValueAtTime(0, end);
+  oscillator.connect(envelope).connect(destination);
+  oscillator.start(at);
+  oscillator.stop(end);
+};
 
 /** How fast a volume change settles (seconds): quick, without a click. */
 const VOLUME_GLIDE = 0.015;
@@ -75,7 +102,8 @@ const UNPLUG_MARGIN_MS = 50;
 export type Later = (then: () => void, ms: number) => void;
 
 /**
- * A simple Web Audio synthesizer: one oscillator with a short envelope per note. Volumes are
+ * A Web Audio sound device. Each note is sounded by a `voice` (a sine oscillator by default).
+ * Volumes are
  * lasting gain stages: one per channel (music, metronome) and one per part inside the music.
  * What is scheduled goes through a bus in front of them (one per part, one for the clicks),
  * which `silence` fades out and replaces, so stopping never resets a volume and never cracks:
@@ -85,6 +113,7 @@ export type Later = (then: () => void, ms: number) => void;
 export function createWebAudioOutput(
   context: AudioContext = new AudioContext(CONTEXT_OPTIONS),
   later: Later = (then, ms) => void setTimeout(then, ms),
+  voice: ToneVoice = sineVoice,
 ): AudioOutput {
   let warm = false;
   const volume: Record<VolumeChannel, GainNode> = {
@@ -124,20 +153,8 @@ export function createWebAudioOutput(
       warm = true; // only the first start of the device needs the wait
       await new Promise<void>((done) => later(done, WARM_UP_MS));
     },
-    play({ partId, pitch, at, duration, level, kind }) {
-      const oscillator = context.createOscillator();
-      const envelope = context.createGain();
-      const end = at + Math.max(duration, ATTACK + RELEASE);
-      oscillator.type = WAVEFORMS[kind];
-      oscillator.frequency.value = frequencyOf(pitch);
-      const peak = LEVEL * Math.min(1, Math.max(0, level));
-      envelope.gain.setValueAtTime(0, at);
-      envelope.gain.linearRampToValueAtTime(peak, at + ATTACK);
-      envelope.gain.setValueAtTime(peak, end - RELEASE);
-      envelope.gain.linearRampToValueAtTime(0, end);
-      oscillator.connect(envelope).connect(busOf(partId));
-      oscillator.start(at);
-      oscillator.stop(end);
+    play(tone) {
+      voice(context, tone, busOf(tone.partId));
     },
     click(at, downbeat) {
       const { frequency, level } = downbeat ? CLICK.downbeat : CLICK.beat;
