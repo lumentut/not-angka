@@ -111,6 +111,12 @@ export function layoutSystems(
 }
 
 /**
+ * The least space (page px) a system needs between the one above it and itself, for something the
+ * host draws over it (the player's beat dot). The setup's system spacing still applies when larger.
+ */
+export type MinSpacing = (system: Pick<PlacedSystem, "y" | "scale" | "headroom" | "markings">) => number;
+
+/**
  * Lay the score out on pages (PRD FR-065): a pure function of the music and the page setup, so
  * the editor canvas, the printed PDF and the SVG export break at the same places. Pages break
  * between systems, or where a measure asks for a page break. An empty score still has one page.
@@ -118,7 +124,7 @@ export function layoutSystems(
 export function paginate(
   input: LayoutInput,
   setup: PageSetup,
-  options: Partial<TitleLines> = {},
+  options: Partial<TitleLines> & { minSpacing?: MinSpacing } = {},
 ): Page[] {
   const m = pageMetrics(setup);
   const lines: TitleLines = {
@@ -137,12 +143,14 @@ export function paginate(
   systems.forEach((system, i) => {
     const page = pages[pages.length - 1];
     const height = system.height * scale;
-    const top = page.systems.length === 0 ? 0 : y + setup.system_spacing * scale;
+    const placedAt = (at: number) => ({ ...system, y: at, scale, bracket: setup.system_bracket, lowVoicesUp: setup.low_voices_octave_up });
+    const spacing = Math.max(setup.system_spacing * scale, options.minSpacing?.(placedAt(0)) ?? 0);
+    const top = page.systems.length === 0 ? 0 : y + spacing;
     if (page.systems.length > 0 && top + height > available()) {
-      pages.push({ systems: [{ ...system, y: 0, scale, bracket: setup.system_bracket, lowVoicesUp: setup.low_voices_octave_up }] });
+      pages.push({ systems: [placedAt(0)] });
       y = height;
     } else {
-      page.systems.push({ ...system, y: top, scale, bracket: setup.system_bracket, lowVoicesUp: setup.low_voices_octave_up });
+      page.systems.push(placedAt(top));
       y = top + height;
     }
     if (plans[i].pageBreakAfter && i < systems.length - 1) {

@@ -1,5 +1,4 @@
-import { beatDotRise, DOT_RADIUS } from "../cursor/beatDot";
-import { drawnTop } from "../cursor/drawnTop";
+import { beatDotGap } from "../cursor/beatDot";
 import { pageMetrics, PX_PER_MM } from "../geometry/metrics";
 import { DEFAULT_PAGE_LAYOUT, SIZE_LIMITS, type PageSetup } from "../geometry/pageSetup";
 import { notationHeight, paginate, reservedHeight, type Page } from "../layout/LayoutEngine";
@@ -22,8 +21,6 @@ const MAX_LINES_TO_TRY_SHRINKING = 2;
 
 /** Air around the notation, in px (an excerpt sits inside the host page's own margins). The top gets more, see `dotRoom`. */
 const EXCERPT_PADDING = { top: 8, right: 11, bottom: 8, left: 11 };
-/** Space kept clear above the beat dot, so it is never touching the edge. */
-const DOT_CLEARANCE = 3;
 
 const mm = (px: number) => px / PX_PER_MM;
 const clamp = (value: number, { min, max }: { min: number; max: number }) => Math.min(max, Math.max(min, Math.round(value)));
@@ -64,7 +61,7 @@ function sizesOf(json: ScoreJson, size: number | undefined): Pick<PageSetup, "no
 function dotRoom(page: Page): number {
   const first = page.systems[0];
   if (!first) return 0;
-  return Math.max(0, Math.ceil(beatDotRise(first) + DOT_RADIUS.downbeat + DOT_CLEARANCE - drawnTop(first)));
+  return beatDotGap(first);
 }
 
 /**
@@ -86,7 +83,7 @@ function layOut(json: ScoreJson, width: number, { header = false, size }: Excerp
   const { music, meta } = plain;
   const input = { music, time: meta.time, pickup: meta.pickup, key: meta.key };
 
-  const pages = paginate(input, excerptSetup(setup, width, TALL_SHEET_PX, EXCERPT_PADDING, header), lines);
+  const pages = paginate(input, excerptSetup(setup, width, TALL_SHEET_PX, EXCERPT_PADDING, header), { ...lines, minSpacing: beatDotGap });
   const { fitted, padding } = withDotRoom(setup, dotRoom(pages[0]), header);
   const final = excerptSetup(fitted, width, 0, padding, header);
   const m = pageMetrics(final);

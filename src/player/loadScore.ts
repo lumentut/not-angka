@@ -1,5 +1,6 @@
 import type { Page } from "../layout/LayoutEngine";
 import { paginate } from "../layout/LayoutEngine";
+import { beatDotGap } from "../cursor/beatDot";
 import { textLineCount } from "../text/textLines";
 import { normalizeScore } from "../schema/normalize";
 import type { ScoreJson } from "../schema/scoreJson";
@@ -17,7 +18,7 @@ export function loadScore(json: ScoreJson): LoadedScore {
   const pages = paginate(
     { music, time: meta.time, pickup: meta.pickup, key: meta.key },
     setup,
-    { titleLines: textLineCount(meta.title), subtitleLines: textLineCount(meta.subtitle) },
+    { titleLines: textLineCount(meta.title), subtitleLines: textLineCount(meta.subtitle), minSpacing: beatDotGap },
   );
   return { score, view, pages };
 }

@@ -25,9 +25,20 @@ export const BEAT_DOT_RISE = 11;
 /** Higher over a system with chords, so the dot clears the chord names (and the green box behind the playing chord). */
 export const BEAT_DOT_RISE_OVER_CHORDS = 12;
 
+/** Space kept clear around the beat dot, so it never touches what is next to it (page px). */
+export const DOT_CLEARANCE = 3;
+
 /** How far above `system` its dot sits: higher when the score has chords. */
 export const beatDotRise = (system: Pick<PlacedSystem, "markings">): number =>
   system.markings.chords.length > 0 ? BEAT_DOT_RISE_OVER_CHORDS : BEAT_DOT_RISE;
+
+/**
+ * The least room (page px) above `system` for its beat dot to sit clear: from the bottom of the
+ * system before it (its last lyric line), or from the top of the page. The dot rises above what
+ * the system draws, which can be higher than the system's own top (or lower, in its empty headroom).
+ */
+export const beatDotGap = (system: Pick<PlacedSystem, "y" | "scale" | "headroom" | "markings">): number =>
+  Math.max(0, Math.ceil(beatDotRise(system) + DOT_RADIUS.downbeat + DOT_CLEARANCE - (drawnTop(system) - system.y)));
 
 /**
  * Where the beat is written in a system (layout units): every beat of written music starts a
