@@ -57,6 +57,17 @@ const VOLUME_GLIDE = 0.015;
  * as a crack on play, pause and stop; a few milliseconds of fade is heard as a clean stop.
  */
 export const SILENCE_FADE = 0.02;
+/**
+ * How long (ms) a freshly started device runs before the first notes are booked. Windows audio
+ * drivers need a moment after the context starts; notes booked into that moment crackle.
+ */
+export const WARM_UP_MS = 250;
+/**
+ * A larger output buffer: playing a score needs no instant response, and the default small buffer
+ * underruns on some Windows drivers (heard as a broken speaker).
+ */
+const CONTEXT_OPTIONS: AudioContextOptions = { latencyHint: "playback" };
+
 /** Waits this long (ms) past the fade before unplugging the faded buses, so none is cut early. */
 const UNPLUG_MARGIN_MS = 50;
 
@@ -72,9 +83,10 @@ export type Later = (then: () => void, ms: number) => void;
  *   note -> part bus -> part volume -> music volume -> out;  click -> click bus -> metronome volume -> out
  */
 export function createWebAudioOutput(
-  context: AudioContext = new AudioContext(),
+  context: AudioContext = new AudioContext(CONTEXT_OPTIONS),
   later: Later = (then, ms) => void setTimeout(then, ms),
 ): AudioOutput {
+  let warm = false;
   const volume: Record<VolumeChannel, GainNode> = {
     music: gainTo(context.destination),
     metronome: gainTo(context.destination),
@@ -106,7 +118,12 @@ export function createWebAudioOutput(
 
   return {
     now: () => context.currentTime,
-    resume: () => context.resume(),
+    async resume() {
+      await context.resume();
+      if (warm) return;
+      warm = true; // only the first start of the device needs the wait
+      await new Promise<void>((done) => later(done, WARM_UP_MS));
+    },
     play({ partId, pitch, at, duration, level, kind }) {
       const oscillator = context.createOscillator();
       const envelope = context.createGain();
