@@ -200,6 +200,21 @@ number, middle C is 60), `start`, `duration` (ticks), `level` (loudness 0 to 1),
 endings are unrolled and ties are joined. Only the written notes are in it: chord symbols are drawn and highlighted
 while playing, but they are not sounded. Use it to drive your own sound engine; `ScorePlayer` uses it itself.
 
+### Your own voice
+
+Sound is made note by note by a *voice*, a `ToneVoice` (`(context, tone, destination) => void`): it creates the
+note's audio nodes, starts them at `tone.at` and connects them to `destination`, the bus of the note's part. The
+default is `sineVoice`. Give `createWebAudioOutput(context?, later?, voice?)` your own, for a sampled instrument for
+example; volumes, mute and solo and the fade on stop come with the output, so the voice only plays the note, up to
+`NOTE_PEAK * tone.level` at its loudest. Then hand the output to the player, which takes only the parts of its
+environment you replace:
+
+```js
+import { createScorePlayer, createWebAudioOutput } from "@nodelyra/not-angka/play";
+
+createScorePlayer(element, score, {}, { createOutput: () => createWebAudioOutput(undefined, undefined, myVoice) });
+```
+
 ### Building your own player
 
 If `createScorePlayer`'s view is not what you want, the entries also export the pieces it is made of. From `/render`:

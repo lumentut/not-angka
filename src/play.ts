@@ -24,6 +24,6 @@ export type { Performance } from "./playback/types";
 // playback store and its sound device, and the tempo helper they share.
 export { createPlayerStore } from "./playback/createPlayerStore";
 export type { PlayerDeps, PlayerStatus, PlayerStore } from "./playback/createPlayerStore";
-export { createWebAudioOutput } from "./playback/audioOutput";
-export type { AudioOutput } from "./playback/audioOutput";
+export { createWebAudioOutput, NOTE_PEAK, sineVoice } from "./playback/audioOutput";
+export type { AudioOutput, ToneRequest, ToneVoice } from "./playback/audioOutput";
 export { clampPlayTempo } from "./playback/timing";

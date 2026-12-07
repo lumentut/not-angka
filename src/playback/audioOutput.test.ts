@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createWebAudioOutput, SILENCE_FADE, WARM_UP_MS, type Later } from "./audioOutput";
+import { createWebAudioOutput, NOTE_PEAK, SILENCE_FADE, WARM_UP_MS, type Later, type ToneVoice } from "./audioOutput";
 
 /** A gain node that records what is done to it. */
 function fakeGain() {
@@ -41,12 +41,13 @@ function fakeContext() {
 }
 
 // The order the output creates gain nodes in: the music and metronome volumes and the click bus,
-// then for the first note its envelope, its part's volume and its part's bus; after a silence the
-// next note's envelope and a fresh part bus.
+// then for the first note its part's volume and its part's bus, then the voice's envelope; after a
+// silence a fresh click bus, the next note's fresh part bus and its envelope.
 const CLICK_BUS = 2;
-const PART_VOLUME = 4;
-const FIRST_PART_BUS = 5;
-const SECOND_ENVELOPE = 7; // 6 is the fresh click bus
+const PART_VOLUME = 3;
+const FIRST_PART_BUS = 4;
+const FRESH_PART_BUS = 7; // 5 is the first envelope, 6 the fresh click bus
+const SECOND_ENVELOPE = 8;
 
 describe("createWebAudioOutput silence", () => {
   it("fades what is sounding to nothing, then unplugs it, so stopping does not crack", () => {
@@ -101,10 +102,32 @@ describe("createWebAudioOutput silence", () => {
       kind: "vocal",
     });
     const envelope = gains[SECOND_ENVELOPE];
-    const fresh = gains[SECOND_ENVELOPE + 1];
+    const fresh = gains[FRESH_PART_BUS];
     expect(envelope.connect).toHaveBeenCalledWith(fresh);
     expect(fresh).not.toBe(fading);
     expect(fresh.connect).toHaveBeenCalledWith(partVolume); // the part's volume is kept
+  });
+});
+
+describe("createWebAudioOutput voices", () => {
+  const tone = { partId: "p1", pitch: 60, at: 1, duration: 2, level: 0.5, kind: "vocal" } as const;
+
+  it("hands each note to its voice with the part's bus to connect to", () => {
+    const { context, gains } = fakeContext();
+    const voice = vi.fn<ToneVoice>();
+    const output = createWebAudioOutput(context, () => {}, voice);
+    output.play(tone);
+    output.play({ ...tone, pitch: 64 });
+    expect(voice).toHaveBeenCalledTimes(2);
+    expect(voice).toHaveBeenNthCalledWith(1, context, tone, gains[FIRST_PART_BUS]);
+    expect(voice.mock.calls[1][2]).toBe(gains[FIRST_PART_BUS]); // the same part, the same bus
+  });
+
+  it("sounds a sine tone with the usual envelope by default, at the loudest NOTE_PEAK times the level", () => {
+    const { context, gains } = fakeContext();
+    createWebAudioOutput(context, () => {}).play(tone);
+    const envelope = gains[FIRST_PART_BUS + 1];
+    expect(envelope.gain.linearRampToValueAtTime).toHaveBeenCalledWith(NOTE_PEAK * tone.level, tone.at + 0.01);
   });
 });
 
