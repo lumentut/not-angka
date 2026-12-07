@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createWebAudioOutput, SILENCE_FADE, type Later } from "./audioOutput";
+import { createWebAudioOutput, SILENCE_FADE, WARM_UP_MS, type Later } from "./audioOutput";
 
 /** A gain node that records what is done to it. */
 function fakeGain() {
@@ -105,5 +105,18 @@ describe("createWebAudioOutput silence", () => {
     expect(envelope.connect).toHaveBeenCalledWith(fresh);
     expect(fresh).not.toBe(fading);
     expect(fresh.connect).toHaveBeenCalledWith(partVolume); // the part's volume is kept
+  });
+});
+
+describe("createWebAudioOutput resume", () => {
+  it("lets a newly started device run before the first notes, and only the first time", async () => {
+    const { context } = fakeContext();
+    (context as unknown as { resume: () => Promise<void> }).resume = vi.fn(async () => {});
+    const later = vi.fn<Later>((then) => then());
+    const output = createWebAudioOutput(context, later);
+    await output.resume();
+    expect(later).toHaveBeenCalledWith(expect.any(Function), WARM_UP_MS);
+    await output.resume();
+    expect(later).toHaveBeenCalledTimes(1);
   });
 });
