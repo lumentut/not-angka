@@ -42,7 +42,7 @@ export type MeasureMark = {
   tempo: number | null;
   dynamics: Dynamic[];
   hairpins: Hairpin[];
-  /** Chord symbols in time order; they sound only under a score of one part. */
+  /** Chord symbols in time order: written and shown above the music, never sounded. */
   chords: ChordMark[];
 };
 

@@ -34,6 +34,9 @@ Or without a build step:
 - **Excerpt** (`createExcerptPlayer`, `mountExcerpts`): a few bars inside an article, isolated in a shadow tree.
 - **Server side:** `renderScoreToSvg(score)` returns the score as an SVG string.
 
+Two entry points keep a page light: `@nodelyra/not-angka/render` only draws (no sound code, also for Node) and
+`@nodelyra/not-angka/play` plays; `@nodelyra/not-angka` is both together.
+
 Examples are in [`examples/`](examples). Released under the [MIT licence](LICENSE).
 
 INDNJC

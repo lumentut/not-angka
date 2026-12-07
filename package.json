@@ -32,6 +32,14 @@
       "import": "./dist/esm/index.js",
       "require": "./dist/index.cjs"
     },
+    "./render": {
+      "types": "./dist/esm/render.d.ts",
+      "import": "./dist/esm/render.js"
+    },
+    "./play": {
+      "types": "./dist/esm/play.d.ts",
+      "import": "./dist/esm/play.js"
+    },
     "./package.json": "./package.json",
     "./*": {
       "types": "./dist/esm/*.d.ts",
