@@ -1,5 +1,19 @@
 ## API
 
+### Which entry to import
+
+The package has two halves, so a page loads only the one it needs:
+
+| Entry | For | Names |
+| --- | --- | --- |
+| `@nodelyra/not-angka/render` | Showing scores, in a browser or on a server. Loads no sound code. | `renderScoreToSvg`, `loadScore`, `normalizeScore`, `scoreViewOf`, `pageMetrics`, `formatTempo`, `DEFAULT_PAGE_LAYOUT`, `ScoreFormatError`, the playing highlights (below), and the score types |
+| `@nodelyra/not-angka/play` | Playing scores and showing them playing. | `createScorePlayer`, `createExcerptPlayer`, `mountExcerpts`, `compilePerformance`, `localPerformanceSource`, `createPlayerStore`, `createWebAudioOutput`, `clampPlayTempo`, `DEFAULT_LABELS`, and the player types |
+| `@nodelyra/not-angka` | Both together (what the `<script>` and `require` builds hold). | everything above |
+
+Every name is in exactly one of the first two. `play` draws with the same code as `render`, so a page that plays
+loads both; a page that only shows scores loads about 45% of the code. The two subpaths are ES modules; the
+examples below import from the root, which works the same.
+
 ### `createScorePlayer(element, score, options?)`
 
 Puts the pages, playhead, controls and sound inside `element` and returns a `ScorePlayer`. It throws a
@@ -169,7 +183,7 @@ time:
 
 ```js
 import { writeFileSync } from "node:fs";
-import { renderScoreToSvg } from "@nodelyra/not-angka";
+import { renderScoreToSvg } from "@nodelyra/not-angka/render"; // or "@nodelyra/not-angka": the render entry loads no sound code
 import twinkle from "./twinkle.json" with { type: "json" };
 
 writeFileSync("twinkle.svg", renderScoreToSvg(twinkle));
@@ -180,13 +194,27 @@ It is black on white by default. `style: { ink, rule, page }` sets the colors; `
 
 ### `normalizeScore(score)` and `compilePerformance(score)`
 
-`normalizeScore` returns the complete `Score` document (defaults filled). `compilePerformance` returns the notes
+`normalizeScore` (from `/render`) returns the complete `Score` document (defaults filled). `compilePerformance` (from `/play`) returns the notes
 to play: `{ tempo, ticks_per_quarter, duration, parts, measures, notes, cues }`, where each note has `pitch` (MIDI
 number, middle C is 60), `start`, `duration` (ticks), `level` (loudness 0 to 1), and `part_id`. Repeats and
-endings are unrolled and ties are joined. Use it to drive your own sound engine; `ScorePlayer` uses it itself.
+endings are unrolled and ties are joined. Only the written notes are in it: chord symbols are drawn and highlighted
+while playing, but they are not sounded. Use it to drive your own sound engine; `ScorePlayer` uses it itself.
 
 ### Building your own player
 
-If `createScorePlayer`'s view is not what you want, the root entry also exports the pieces it is made of:
-`scoreViewOf` (a score as pages), `pageMetrics`, `createPlayerStore` with `createWebAudioOutput` (the playback
-store and its sound device), `clampPlayTempo` and `formatTempo`. Nodelyra's own player and embed pages use these.
+If `createScorePlayer`'s view is not what you want, the entries also export the pieces it is made of. From `/render`:
+`scoreViewOf` (a score as pages), `pageMetrics` and `formatTempo`. From `/play`: `createPlayerStore` with
+`createWebAudioOutput` (the playback store and its sound device) and `clampPlayTempo`. Nodelyra's own player and
+embed pages use these.
+
+**Playing highlights.** To draw what is playing over the pages with your own player, `/render` exports the marks
+and styles the library's player uses. They read the page layout only and make no sound, so they work with any
+sound engine, a soundfont for example (give `createPlayerStore` your own `createOutput`, an `AudioOutput`):
+
+- `cursorMarks(page, eventIds)`: the boxes behind the notes playing and the playhead line (`CursorMarks`).
+- `beatDot(page, position)`: where the beat dot goes (`BeatDot`; `position` is a `BeatPosition`); `DOT_RADIUS` gives its sizes.
+- `activeChordKey(music, position)` and `activeChordBox(page, key)`: the chord in effect, and where to draw its box.
+- `playingTones(...)`: the colour each playing note takes from its part (`NoteTone`).
+- `playingNoteCss(eventIds, scope)` and `playingChordCss(key, scope)`: the style rules that make the playing digits and
+  the chord bold, scoped to a selector of yours; `PLAYING_GLYPH_SCALE` and `PLAYING_PAD_X` are their sizes.
+- `beatDotGap(system)`: the least room a system needs above it for the dot to clear the lyrics above (`loadScore` already applies it).

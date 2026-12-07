@@ -206,9 +206,8 @@ Notes for blog authors:
   after the `script` tag. A `script` tag with `type="application/json"` is never run or shown by the browser.
 - **A mistake in the JSON** shows a one-line error under the tag (and in the console); the other excerpts still load.
 - **Sound** starts only after a click or tap, as browsers require. The Play button is that click.
-- **Chords sound** when the score has one part: each chord symbol plays under the melody (a bass note and the chord above it),
-  softer than the melody, from where it is written to the next chord or the end of the bar. With several parts the voices
-  carry the harmony and chords stay silent. Muting or soloing the part moves the chords with it.
+- **Chords are shown, not played.** A chord symbol is drawn above the music, and the one in effect is highlighted while the
+  score plays, but only the written notes sound, whatever the number of parts.
 - **Content security policy.** The library adds its font faces with a `<style>` element and embeds the fonts as
   `data:` URLs, so a strict policy needs `style-src 'unsafe-inline'` and `font-src data:` (or use the lite script
   below, which adds neither).

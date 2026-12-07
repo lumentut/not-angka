@@ -35,10 +35,9 @@ describe("the Twinkle, Twinkle, Little Star example", () => {
     expect([last.pitch, last.start + last.duration]).toEqual([60, performance.duration]);
   });
 
-  it("plays its chords under the melody, as it is a score of one part", () => {
+  it("does not sound its chord symbols under the melody, though it is a score of one part", () => {
     const performance = compilePerformance(normalizeScore(twinkle));
-    const firstBar = performance.notes.filter((n) => n.event_id.startsWith("chord:") && n.start === 0);
-    expect(firstBar.map((n) => n.pitch)).toEqual([36, 48, 52, 55]); // C: bass, then C E G
+    expect(performance.notes.some((n) => n.event_id.startsWith("chord:"))).toBe(false);
   });
 
   it("draws with both verses, the chords and the title", () => {
