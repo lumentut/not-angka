@@ -1,6 +1,6 @@
 {
   "name": "@nodelyra/not-angka",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Render Not Angka and SATB choir scores in the browser, with lyrics, chords and playback. Plain DOM and SVG, no framework.",
   "homepage": "https://lumentut.github.io/not-angka/",
   "repository": {
@@ -50,6 +50,7 @@
     "dist",
     "examples",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE",
     "THIRD_PARTY.md"
   ],
