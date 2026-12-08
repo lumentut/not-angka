@@ -1,18 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { PLAYING_GLYPH_SCALE, playingChordCss, playingNoteCss } from "./playingStyle";
+import { playingChordCss, playingNoteCss } from "./playingStyle";
 
 const SCOPE = ".nlp";
 
 describe("playingNoteCss", () => {
-  it("draws the digits and rests of the playing events bold and bigger, under the scope", () => {
+  it("draws the digits and rests of the playing events bold, under the scope", () => {
     const css = playingNoteCss(["e1"], SCOPE);
     expect(css).toContain('.nlp [data-role="digit"][data-owner="e1"]');
     expect(css).toContain('.nlp [data-role="rest"][data-owner="e1"]');
-    expect(css).toContain("font-weight:700");
-    expect(css).toContain(`transform:scale(${PLAYING_GLYPH_SCALE})`);
-    expect(css).toContain("transform-origin:center");
-    expect(PLAYING_GLYPH_SCALE).toBeGreaterThanOrEqual(1);
+    expect(css).toBe(`${css.split("{")[0]}{font-weight:700}`);
+  });
+
+  it("does not move or scale the glyph: a CSS transform on SVG text shifts it in Safari", () => {
+    const css = playingNoteCss(["e1"], SCOPE);
+    expect(css).not.toMatch(/transform/);
   });
 
   it("is empty when nothing plays, and drops an id that is not safe in a selector", () => {
