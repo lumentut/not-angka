@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+**Fixed**
+
+- In Safari the playing note jumped to the right of its place. Playing digits were scaled with a CSS transform
+  around `transform-box: fill-box`, which Safari does not honour on SVG text. They are now only drawn bold, which
+  keeps them centred in every browser.
+
+**Removed**
+
+- `PLAYING_GLYPH_SCALE` (the playing digit is no longer scaled).
+
 ## 0.1.2
 
 **Behaviour changes (read before upgrading)**

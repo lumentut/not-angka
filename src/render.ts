@@ -34,6 +34,6 @@ export { cursorMarks, NO_CURSOR, PLAYING_PAD_X } from "./cursor/playbackCursor";
 export type { CursorLine, CursorMarks } from "./cursor/playbackCursor";
 export { playingTones } from "./cursor/playingTones";
 export type { NoteTone } from "./cursor/playingTones";
-export { playingChordCss, playingNoteCss, PLAYING_GLYPH_SCALE } from "./cursor/playingStyle";
+export { playingChordCss, playingNoteCss } from "./cursor/playingStyle";
 export type { ElementBox } from "./layout/elementBoxes";
 export type { Page } from "./layout/LayoutEngine";

@@ -231,5 +231,5 @@ sound engine, a soundfont for example (give `createPlayerStore` your own `create
 - `activeChordKey(music, position)` and `activeChordBox(page, key)`: the chord in effect, and where to draw its box.
 - `playingTones(...)`: the colour each playing note takes from its part (`NoteTone`).
 - `playingNoteCss(eventIds, scope)` and `playingChordCss(key, scope)`: the style rules that make the playing digits and
-  the chord bold, scoped to a selector of yours; `PLAYING_GLYPH_SCALE` and `PLAYING_PAD_X` are their sizes.
+  the chord bold, scoped to a selector of yours; `PLAYING_PAD_X` is the room around a playing note.
 - `beatDotGap(system)`: the least room a system needs above it for the dot to clear the lyrics above (`loadScore` already applies it).
