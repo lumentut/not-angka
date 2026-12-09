@@ -349,10 +349,15 @@ export function layoutSystem(
   /** Room above the first row; at least what this system's brackets and labels need. */
   headroom: number = headroomOf(music, plan),
 ): SystemLayout {
-  const { fits, stretch } = measureFits(plan, width - left);
+  // An Intro / Interlude's name opens the system at the part labels' edge (where "S." starts), so
+  // its first bar starts that much further left, and the line has that much more room.
+  const first = plan.measures[0];
+  const named = first !== undefined && first.from === 0 && interludeLeadWidth(music, first.measureIndex) > 0;
+  const shift = named ? left - NOTATION.labelX : 0;
+  const { fits, stretch } = measureFits(plan, width - left + shift);
   const justified = stretch > 0;
 
-  let x: number = left;
+  let x: number = left - shift;
   const placed = plan.measures.map((m) => {
     const columns = placeColumns(m, x, fits.get(m.measureIndex) ?? { extraPerColumn: 0, keep: 1 });
     // An Intro / Interlude's name stands in the room ahead of its first bar, outside the bar: the
