@@ -2,7 +2,7 @@
  * What the compiler reads: the part of a score that sounds, in a flat typed form (a port of
  * `backend/apps/playback/model.py`). The output is the `Performance` of `../playback/types`.
  */
-import type { Accidental, NoteLetter, PartKind } from "../schema/types";
+import type { Accidental, NoteLetter, PartKind, SectionKind } from "../schema/types";
 
 export type WrittenNote = {
   id: string;
@@ -33,7 +33,11 @@ export type MeasureMark = {
   repeatStart: boolean;
   volta: number | null;
   /** A jump mark at the end of the bar (Fine, D.C. al Fine); null = none. */
-  navigation: "fine" | "dc_al_fine" | null;
+  navigation: "fine" | "dc_al_fine" | "to_coda" | null;
+  /** The bar is labelled "Coda": where a "To Coda" jumps to. */
+  coda: boolean;
+  /** The kind of section the bar is in (ADR 0080); null = a verse bar. */
+  section: SectionKind | null;
   /** A text bar stands for this many bars of rest; 0 = an ordinary measure. */
   restBars: number;
   key: string | null;
@@ -58,6 +62,8 @@ export type PlaybackScore = {
   time: string;
   tempo: number;
   pickup: number;
+  /** How many times the verse bars are sung (ADR 0080); 1 = once. */
+  verses: number;
   measures: MeasureMark[];
   parts: PlaybackPart[];
 };

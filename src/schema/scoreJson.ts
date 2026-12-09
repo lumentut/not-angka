@@ -8,6 +8,7 @@ import type {
   RestEvent,
   ScoreMeasure,
   ScorePart,
+  ScoreSection,
   ScoreSettings,
 } from "./types";
 
@@ -31,6 +32,7 @@ export type NoteJson = {
   lyrics?: LyricJson[];
   beam?: "break" | "join" | null;
   tuplet?: { id: string; of: number; in: number } | null;
+  bracketed?: boolean;
 };
 export type RestJson = Optional<RestEvent, "id" | "octave" | "accidental" | "tie" | "beam" | "lyrics">;
 export type EventJson = NoteJson | RestJson;
@@ -61,6 +63,8 @@ export type ScoreJson = {
   settings?: SettingsJson;
   measures: MeasureJson[];
   parts: PartJson[];
+  /** Intro, interlude, refrain and coda ranges (ADR 0080); a bar in none is a verse bar. */
+  sections?: ScoreSection[];
 };
 
 export type { Chord, Direction, PaperSize };

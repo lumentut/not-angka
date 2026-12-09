@@ -82,6 +82,8 @@ export const NOTATION = {
    */
   /** A volta bracket's line stands this far above the row, its numeral's circle has this radius. */
   voltaRise: 12,
+  /** A band with a section name (larger text) stands this much higher, clear of the bracket's top horn and the bar number. */
+  sectionLift: 6,
   voltaRadius: 7.5,
   /** Air between the lowest stroke of a dynamic (the tail of its p or f) and the beat line under it. */
   beatLineGap: 2,
@@ -95,7 +97,13 @@ export const NOTATION = {
   tupletRoom: 8,
   tupletSize: 8,
   tupletGap: 2,
+  /** A bracketed note or rest "(0)": the room its column takes, and how far each parenthesis stands from the digit. */
+  bracketedWidth: 22,
+  bracketedReach: 7.5,
 } as const;
+
+/** Section names ("Refr :", "Coda :") and an Intro / Interlude's name: one style, larger than a part label. */
+export const SECTION_LABEL_SIZE = NOTATION.labelSize * 1.3;
 
 /** Width of a syllable as the lyrics font sets it (layout units). */
 export type LyricMeasure = (text: string) => number;

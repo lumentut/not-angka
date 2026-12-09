@@ -4,4 +4,5 @@ import type { Navigation } from "../schema/types";
 export const NAVIGATION_TEXT: Record<Navigation, string> = {
   fine: "Fine",
   dc_al_fine: "D.C. al Fine",
+  to_coda: "To Coda",
 };

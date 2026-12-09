@@ -1,6 +1,7 @@
 import type { Lyric, ScoreMusic } from "../schema/types";
 
 import { lyricsHiddenAt } from "../model/sharedLyrics";
+import { sectionKindAt, singsOneVerse } from "../model/sections";
 import { syllableShift } from "./lyricAlign";
 import { joinedWords } from "./lyricWords";
 import { readElisions, type ElisionSpan } from "../notation/elision";
@@ -32,6 +33,8 @@ export type PlacedSyllable = {
   anchor: "start" | "middle" | "end";
   textX: number;
 };
+/** The verse number ("1.", "2.") that opens a lyric line, at the part labels' edge; `y` is the line's. */
+export type PlacedVerse = { line: number; x: number; y: number; text: string };
 export type PlacedHyphen = { eventId: string; x: number; y: number };
 export type PlacedExtender = { eventId: string; x1: number; x2: number; y: number };
 /** An arc under letters of a syllable sung as one sound ("li‿a"), from x1 to x2 at the text's foot. */
@@ -40,6 +43,8 @@ export type SystemLyrics = {
   /** Font size the syllables are set in (layout units). */
   size: number;
   syllables: PlacedSyllable[];
+  /** One per lyric line that has a drawn syllable on this system. */
+  verses: PlacedVerse[];
   hyphens: PlacedHyphen[];
   extenders: PlacedExtender[];
   elisions: PlacedElision[];
@@ -50,6 +55,9 @@ const lineCenterY = (row: Row, line: number, lineHeight: number) =>
 
 type Sung = { eventId: string; x: number; lyric: Lyric; measureIndex: number };
 
+/** The verse number opens a line only where some of its syllables are in a verse bar (not in a section). */
+const hasVerseBar = (music: ScoreMusic, sung: readonly Sung[]) => sung.some((s) => sectionKindAt(music, s.measureIndex) === null);
+
 function sungOnLine(music: ScoreMusic, row: Row, line: number): Sung[] {
   const part = music.parts[row.partIndex];
   const sung: Sung[] = [];
@@ -59,7 +67,9 @@ function sungOnLine(music: ScoreMusic, row: Row, line: number): Sung[] {
     for (const s of m.slices) {
       const event = events[s.eventIndex];
       // Lyrics shared with a part below are drawn there only (ADR 0014).
-      const shown = s.head && event.type === "note" && !lyricsHiddenAt(measure, part.id, s.onset);
+      // A bar in a section sings one verse (ADR 0080): the others are kept but not drawn.
+      const verseShown = line === 0 || !singsOneVerse(music, m.measureIndex);
+      const shown = s.head && event.type === "note" && verseShown && !lyricsHiddenAt(measure, part.id, s.onset);
       const lyric = shown ? event.lyrics[line] : null;
       if (lyric) sung.push({ eventId: event.id, x: s.x, lyric, measureIndex: m.measureIndex });
     }
@@ -160,6 +170,7 @@ function layoutLine(
   const pieceXs = row.measures.flatMap((m) => m.slices.map((s) => s.x));
   const widths = sung.map((s) => lyricWidth(s.lyric.text));
   const placed = placementsOf(sung, widths);
+  if (hasVerseBar(music, sung)) out.verses.push({ line, x: NOTATION.labelX, y, text: `${line + 1}.` });
   sung.forEach((s, i) => {
     const width = widths[i];
     const right = placed[i].x + width / 2;
@@ -186,7 +197,7 @@ export function layoutLyrics(
   system: SystemLayout,
   style: LyricStyle,
 ): SystemLyrics {
-  const out: SystemLyrics = { size: style.size, syllables: [], hyphens: [], extenders: [], elisions: [] };
+  const out: SystemLyrics = { size: style.size, syllables: [], verses: [], hyphens: [], extenders: [], elisions: [] };
   for (const row of system.rows)
     for (let line = 0; line < row.lyricLines; line++)
       layoutLine(music, row, line, system, style, out);

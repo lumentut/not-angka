@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { playOrder } from "./playOrder";
 
-type Spec = Partial<{ barline: string; repeatStart: boolean; volta: number | null; navigation: "fine" | "dc_al_fine" | null }>;
-const marks = (...specs: Spec[]) => specs.map((s) => ({ barline: "single", repeatStart: false, volta: null, navigation: null, ...s }));
+type Spec = Partial<{ barline: string; repeatStart: boolean; volta: number | null; navigation: "fine" | "dc_al_fine" | "to_coda" | null; coda: boolean }>;
+const marks = (...specs: Spec[]) => specs.map((s) => ({ barline: "single", repeatStart: false, volta: null, navigation: null, coda: false, ...s }));
 
 describe("playOrder", () => {
   it("plays a score without marks once, in order", () => {
@@ -41,5 +41,15 @@ describe("playOrder", () => {
 
   it("ignores a D.C. in an ending that is never played", () => {
     expect(playOrder(marks({ repeatStart: true }, { barline: "repeat_end" }, { volta: 3, navigation: "dc_al_fine" }))).toEqual([0, 1, 0, 1]);
+  });
+
+  it("jumps from a To Coda to the Coda on the second pass of a D.C.", () => {
+    const order = playOrder(marks({}, { navigation: "to_coda" }, { navigation: "dc_al_fine" }, {}, { coda: true }, {}));
+    expect(order).toEqual([0, 1, 2, 0, 1, 4, 5]);
+  });
+
+  it("jumps at its only playing without a D.C., and does nothing without a Coda bar", () => {
+    expect(playOrder(marks({}, { navigation: "to_coda" }, {}, { coda: true }))).toEqual([0, 1, 3]);
+    expect(playOrder(marks({}, { navigation: "to_coda" }, {}))).toEqual([0, 1, 2]);
   });
 });

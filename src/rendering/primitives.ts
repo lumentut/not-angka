@@ -21,6 +21,12 @@ export type Role =
   | "tie"
   | "slur"
   | "lyric"
+  /** The "1." that opens a lyric line at the start of a system. */
+  | "verse-number"
+  /** A breath mark: the comma above the line between two notes. */
+  | "breath"
+  /** A parenthesis around a bracketed note or rest: "(0)". */
+  | "paren"
   | "chord"
   | "tuplet"
   | "hyphen"

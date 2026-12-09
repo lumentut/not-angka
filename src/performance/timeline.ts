@@ -141,7 +141,7 @@ export function buildPerformance(score: PlaybackScore): Performance {
   const meters = metersOf(score);
   const pickup = pickupOf(score, meters);
   const lengths = meters.map((meter, i) => measureLength(score, i, meter, pickup));
-  const indexes = playOrder(score.measures);
+  const indexes = playOrder(score.measures, score.verses);
   const played = playedMeasures(score, meters, lengths, indexes, pickup);
   const levelAt = levelCurve(score.measures, played, indexes);
   const sung = score.parts

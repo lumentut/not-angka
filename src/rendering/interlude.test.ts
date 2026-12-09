@@ -53,6 +53,19 @@ describe("Intro / Interlude part", () => {
     expect(xOf(roles(svg, "section-label")[0][0])).toBe(xOf(roles(svg, "part-label")[0][0]));
   });
 
+  it("is set in the same size and style as other section names (Refr, Coda)", () => {
+    const withRefr = renderScoreToSvg({ ...score(), measures: [{}, { break_after: "line" }, { label: "Refr" }, {}] }, { annotate: true });
+    const [interlude, refr] = roles(withRefr, "section-label").map((m) => m[0]);
+    const style = (tag: string) => [/font-size="([\d.]+)"/, /font-weight="(\w+)"/, /font-style="(\w+)"/].map((re) => re.exec(tag)?.[1]);
+    expect(style(refr)).toEqual(style(interlude));
+  });
+
+  it("starts a Refr that opens a system at the same x as the Intro / Interlude's name", () => {
+    const withRefr = renderScoreToSvg({ ...score(), measures: [{}, { break_after: "line" }, { label: "Refr" }, {}] }, { annotate: true });
+    const xs = roles(withRefr, "section-label").map((m) => Number(/ x="([\d.]+)"/.exec(m[0])![1]));
+    expect(xs[1]).toBe(xs[0]);
+  });
+
   it("is outside the bracket: only the system of voices has one", () => {
     expect(roles(svg, "bracket").length).toBeGreaterThan(0);
     const alone = renderScoreToSvg(

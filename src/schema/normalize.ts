@@ -29,7 +29,7 @@ const lyricOf = (value: LyricJson): Lyric | null => {
 
 function eventOf(event: EventJson, path: string, id: string): ScoreEvent {
   if (!Number.isInteger(event.duration) || event.duration <= 0) fail(path, "duration must be a positive whole number of ticks (480 = a quarter note)");
-  const common = { id: event.id ?? id, duration: event.duration, beam: event.beam ?? null, ...(event.tuplet ? { tuplet: event.tuplet } : {}) };
+  const common = { id: event.id ?? id, duration: event.duration, beam: event.beam ?? null, ...(event.tuplet ? { tuplet: event.tuplet } : {}), ...(event.bracketed ? { bracketed: true } : {}) };
   if (event.type === "rest") return { ...common, type: "rest", octave: 0, accidental: null, tie: false, lyrics: [] };
   if (event.type !== "note") return fail(path, `type must be "note" or "rest"`);
   if (!Number.isInteger(event.degree) || event.degree < 1 || event.degree > 7) fail(path, "degree must be a whole number from 1 to 7");
@@ -124,5 +124,6 @@ export function normalizeScore(json: ScoreJson): ScoreInput {
     settings: settingsOf(json.settings),
     measures: json.measures.map(measureOf),
     parts: json.parts.map((p, i) => partOf(p, i, json.measures.length)),
+    ...(json.sections?.length ? { sections: json.sections.map((section) => ({ ...section })) } : {}),
   };
 }
