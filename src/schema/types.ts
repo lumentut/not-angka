@@ -37,6 +37,11 @@ type EventBase = {
   beam: BeamHint | null;
   /** One of a tuplet (schema version 3); absent or null = a plain note or rest. */
   tuplet?: Tuplet | null;
+  /**
+   * Written in parentheses, "(0)": the notes a Coda replaces (ADR 0079). Absent = plain. Stored
+   * only when true.
+   */
+  bracketed?: boolean;
 };
 export type NoteEvent = EventBase & {
   type: "note";
@@ -91,7 +96,7 @@ export type MeasureBreak = "line" | "page";
  * "D.C. al Fine", which goes back to the start and plays to the Fine (or to the D.C. bar itself
  * when the score has no Fine). Optional; absent or null = none.
  */
-export type Navigation = "fine" | "dc_al_fine";
+export type Navigation = "fine" | "dc_al_fine" | "to_coda";
 /** A note name: the letter of a chord's root or bass (absolute, not a scale degree). */
 export type NoteLetter = "C" | "D" | "E" | "F" | "G" | "A" | "B";
 /** A chord's bass note (the "B" of "G/B"). */
@@ -165,6 +170,12 @@ export type ScoreMeasure = {
   hidden_parts?: HiddenPart[];
   /** Neighbouring parts sharing the bottom one's lyrics over (part of) this bar (ADR 0014); absent = none. */
   shared_lyrics?: SharedLyrics[];
+  /**
+   * Breath marks (ADR 0079): ticks from the bar's start where a breath is taken, in time order. A
+   * comma is drawn above every part between the note that ends there and the one that follows
+   * (or before the bar line at the bar's end). Absent = none.
+   */
+  breaths?: number[];
 };
 /**
  * Parts (ids in score order) that sing the lyrics of the last one over ticks `from`..`to` of a bar
@@ -193,8 +204,12 @@ export type Direction =
 export type DirectionType = Direction["type"];
 /** Text written across a bar's parts in place of notes; it lasts `bars` bars (1-99). */
 export type TextBar = { text: string; bars: number };
-/** The musical content of a score. */
-export type ScoreMusic = { measures: ScoreMeasure[]; parts: ScorePart[] };
+/** What a run of bars is for (ADR 0080); a bar in no section is a verse bar. */
+export type SectionKind = "intro" | "interlude" | "intro_interlude" | "refrain" | "coda";
+/** A run of consecutive bars, named by their ids (inclusive). */
+export type ScoreSection = { id: string; kind: SectionKind; from: string; to: string };
+/** The musical content of a score. `sections` is absent in scores saved before ADR 0080. */
+export type ScoreMusic = { measures: ScoreMeasure[]; parts: ScorePart[]; sections?: ScoreSection[] };
 export type PaperSize = "a4" | "letter" | "f4" | "legal";
 export type Orientation = "portrait" | "landscape";
 /** Millimetres. */

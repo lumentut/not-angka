@@ -262,7 +262,10 @@ function columnsOf(
       return s.head && event.type === "note" && !hidden ? [{ onset: s.onset, lyrics: event.lyrics }] : [];
     });
     const sung = partLyrics(heads, measureIndex, lyricWidth);
-    for (const s of partSlices) add(s.onset, s.beat, sung.room.get(s.onset) ?? 0);
+    for (const s of partSlices) {
+      const bracketed = s.head && events[s.eventIndex].bracketed === true;
+      add(s.onset, s.beat, Math.max(sung.room.get(s.onset) ?? 0, bracketed ? NOTATION.bracketedWidth : 0));
+    }
     words.push(...sung.words);
     for (const [onset, lean] of sung.leans) addLean(leans, onset, lean);
   });

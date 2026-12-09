@@ -16,7 +16,7 @@ export type ScoreView = { music: ScoreMusic; setup: PageSetup; meta: PageMeta };
 export function scoreViewOf(score: ScoreInput): ScoreView {
   const { settings } = score;
   return {
-    music: { measures: score.measures, parts: score.parts },
+    music: { measures: score.measures, parts: score.parts, ...(score.sections ? { sections: score.sections } : {}) },
     setup: pageSetup(settings.paper ?? DEFAULT_PAPER, { ...DEFAULT_PAGE_LAYOUT, ...settings.page }),
     meta: {
       title: score.title.trim() || "Untitled score",

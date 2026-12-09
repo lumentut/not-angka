@@ -7,7 +7,7 @@ import { isInterludeBar, printedBarNumber } from "../model/interludeBars";
 import { bandLiftOf, bracketLiftOfBar, reachOf } from "./floating";
 import { holdsTick } from "./measureSegments";
 import { keyChangeAt } from "../notation/keys";
-import { NOTATION, textWidth } from "./notationMetrics";
+import { NOTATION, SECTION_LABEL_SIZE, textWidth } from "./notationMetrics";
 import { beatX, type SystemLayout } from "./systemLayout";
 
 /**
@@ -30,6 +30,12 @@ export type Volta = {
   /** How far it rides up over the dynamics of the bars under it (0 when they have none). */
   lift: number;
 };
+/**
+ * Where a section name that opens a system starts: where the part labels ("S.") and an Intro /
+ * Interlude's name start (the renderer sets a label 2px right of its `x`).
+ */
+const SYSTEM_LABEL_X = NOTATION.labelX - 2;
+
 /** A section label ("Refr :"), starting at `x`. */
 export type SectionLabel = { text: string; x: number };
 /** A jump mark ("Fine", "D.C. al Fine"), right-aligned to `x`, the bar line that ends its bar. */
@@ -85,7 +91,7 @@ export function layoutMarkings(
     const measure = music.measures[bounds.measureIndex];
     // A split bar's label sits where the bar starts, not over its second part.
     if (bounds.from === 0 && measure.label.trim())
-      labels.push({ text: measure.label.trim(), x: bounds.x });
+      labels.push({ text: measure.label.trim(), x: i === 0 ? SYSTEM_LABEL_X : bounds.x });
     // A split bar's jump mark waits for the piece that ends the bar.
     if (measure.navigation && bounds.to === null)
       navigation.push({ text: NAVIGATION_TEXT[measure.navigation], x: bounds.barX });
@@ -164,7 +170,7 @@ function tempoMarks(music: ScoreMusic, system: SystemLayout): TempoMark[] {
     const tempo = music.measures[bounds.measureIndex].tempo;
     if (tempo == null || bounds.from !== 0) return [];
     const label = music.measures[bounds.measureIndex].label.trim();
-    const afterLabel = label ? bounds.x + textWidth(`${label} :`, LABEL_SIZE) * 1.1 + LABEL_GAP : bounds.x;
+    const afterLabel = label ? bounds.x + textWidth(`${label} :`, SECTION_LABEL_SIZE) * 1.1 + LABEL_GAP : bounds.x;
     const key = keyMarkAt(music, system, index);
     const afterKey = key ? key.x + key.width + KEY_FRAME_PAD.x * 2 + LABEL_GAP : 0;
     return [{ text: `♩ = ${tempo}`, x: Math.max(afterLabel, afterKey) }];
@@ -189,7 +195,7 @@ function keyMarkAt(music: ScoreMusic, system: SystemLayout, index: number): KeyC
   const opensSystem = index === 0 && keyChangeAt(music.measures[bounds.measureIndex]) === bounds.from;
   // The frame's left edge lines up with the bracket's.
   const start = opensSystem ? NOTATION.bracketX + KEY_FRAME_PAD.x : mark.x;
-  const x = label ? Math.max(start, bounds.x + textWidth(`${label} :`, LABEL_SIZE) * 1.1 + LABEL_GAP) : start;
+  const x = label ? Math.max(start, bounds.x + textWidth(`${label} :`, SECTION_LABEL_SIZE) * 1.1 + LABEL_GAP) : start;
   const text = `1 = ${mark.key}`;
   // Bold runs a little wider than the plain measure.
   return { text, x, width: textWidth(text, KEY_CHANGE_SIZE) * 1.08, atBracket: opensSystem && !label };

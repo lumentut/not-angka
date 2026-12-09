@@ -78,6 +78,21 @@ export function renderSpelling(
   return [digit, ...accidental, ...octaveDots(at.owner, written.octave + octaveShift, at.x, at.noteY)];
 }
 
+/** The "(" and ")" around a bracketed note or rest. */
+const renderParens = (slice: PlacedSlice, noteY: number): Primitive[] =>
+  ([["(", -1], [")", 1]] as const).map(([text, side]): Primitive => ({
+    kind: "text",
+    role: "paren",
+    owner: slice.eventId,
+    x: slice.x + side * NOTATION.bracketedReach,
+    y: noteY,
+    text,
+    size: NOTATION.digitSize,
+    anchor: "middle",
+    font: "notes",
+    tone: "ink",
+  }));
+
 /** One renderer per kind of written piece; a new kind is a compile error until it has one. */
 const SLICE_RENDERERS: Record<SliceKind, SliceRenderer> = {
   note: (slice, event, noteY, profile, octaveShift) =>
@@ -120,7 +135,8 @@ export function renderSlices(
   profile: NotationProfile,
   octaveShift = 0,
 ): Primitive[] {
-  return measure.slices.flatMap((slice) =>
-    SLICE_RENDERERS[kindOf(slice)](slice, events[slice.eventIndex], row.noteY, profile, octaveShift),
-  );
+  return measure.slices.flatMap((slice) => [
+    ...SLICE_RENDERERS[kindOf(slice)](slice, events[slice.eventIndex], row.noteY, profile, octaveShift),
+    ...(slice.head && events[slice.eventIndex].bracketed ? renderParens(slice, row.noteY) : []),
+  ]);
 }

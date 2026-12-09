@@ -1,4 +1,4 @@
-import type { ScoreEvent, ScoreInput, ScoreMeasure, ScorePart } from "../schema/types";
+import type { ScoreEvent, ScoreInput, ScoreMeasure, ScorePart, SectionKind } from "../schema/types";
 import type { MeasureMark, PlaybackPart, PlaybackScore, WrittenNote } from "./model";
 
 const written = (event: ScoreEvent): WrittenNote =>
@@ -6,15 +6,17 @@ const written = (event: ScoreEvent): WrittenNote =>
     ? { id: event.id, duration: event.duration, degree: event.degree, octave: event.octave ?? 0, accidental: event.accidental ?? null, tie: Boolean(event.tie) }
     : { id: event.id, duration: event.duration, degree: null, octave: 0, accidental: null, tie: false };
 
-const markOf = (measure: ScoreMeasure): MeasureMark => {
+const markOf = (measure: ScoreMeasure, section: SectionKind | null): MeasureMark => {
   const directions = measure.directions ?? [];
   return {
     id: measure.id,
+    section,
     time: measure.time ?? null,
     barline: measure.barline ?? "single",
     repeatStart: Boolean(measure.repeat_start),
     volta: measure.volta ?? null,
     navigation: measure.navigation ?? null,
+    coda: (measure.label ?? "").trim().toLowerCase() === "coda",
     restBars: measure.text_bar?.bars ?? 0,
     key: measure.key ?? null,
     keyAt: measure.key_at ?? 0,
@@ -52,16 +54,46 @@ const partOf = (part: ScorePart, byId: ReadonlyMap<string, ScorePart>, leads: Re
   }),
 });
 
+/** The section kind of every bar (null = a verse bar), from the score's section ranges. */
+function sectionKinds(score: ScoreInput): (SectionKind | null)[] {
+  const ids = score.measures.map((m) => m.id);
+  const kinds: (SectionKind | null)[] = ids.map(() => null);
+  for (const section of score.sections ?? []) {
+    const first = ids.indexOf(section.from);
+    const last = ids.indexOf(section.to);
+    if (first < 0 || last < 0) continue;
+    for (let index = first; index <= last; index += 1) kinds[index] = section.kind;
+  }
+  return kinds;
+}
+
+/** How many verses the verse bars carry: the most any note has lyrics for (at least 1). */
+function verseCount(score: ScoreInput, kinds: readonly (SectionKind | null)[]): number {
+  let count = 1;
+  for (const part of score.parts) {
+    part.measures.forEach((measure, index) => {
+      if (kinds[index] !== null) return;
+      for (const event of measure.events ?? []) {
+        const sung = (event.lyrics ?? []).reduce((last, lyric, verse) => (lyric ? verse + 1 : last), 0);
+        count = Math.max(count, sung);
+      }
+    });
+  }
+  return count;
+}
+
 /** A validated score document as the compiler reads it (port of `score_from_document`). */
 export function readScore(score: ScoreInput): PlaybackScore {
   const byId = new Map(score.parts.map((p) => [p.id, p]));
   const leads = unisonLeads(score.measures);
+  const kinds = sectionKinds(score);
   return {
     key: score.settings.key,
     time: score.settings.time,
     tempo: score.settings.tempo,
     pickup: score.settings.pickup ?? 0,
-    measures: score.measures.map(markOf),
+    verses: verseCount(score, kinds),
+    measures: score.measures.map((measure, index) => markOf(measure, kinds[index])),
     parts: score.parts.map((p) => partOf(p, byId, leads)),
   };
 }

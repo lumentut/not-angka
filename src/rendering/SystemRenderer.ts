@@ -12,6 +12,7 @@ import { renderKeyBox } from "./keyMarkRenderer";
 import { renderDirections } from "./directionRenderer";
 import { isTextBar } from "../model/textBars";
 import { renderDurationLines } from "./durationLineRenderer";
+import { renderBreaths } from "./breathRenderer";
 import { renderTuplets } from "./tupletRenderer";
 import { renderFrame, renderMarkings } from "./frameRenderer";
 import { renderLyrics } from "./lyricsRenderer";
@@ -29,6 +30,7 @@ const notes: Layer = (system, music, profile) =>
       ...renderBlankMeasure(row, m, profile),
       ...renderDurationLines(row, m, profile),
       ...renderTuplets(row, m),
+      ...renderBreaths(row, m),
     ]);
   });
 

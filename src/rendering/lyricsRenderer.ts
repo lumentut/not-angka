@@ -4,8 +4,8 @@ import type { Primitive } from "./primitives";
 /** Syllables, hyphens, elision arcs and extender lines of one system (PRD FR-053..FR-056). */
 export function renderLyrics(lyrics: SystemLyrics): Primitive[] {
   const text = (
-    role: "lyric" | "hyphen",
-    owner: string,
+    role: "lyric" | "hyphen" | "verse-number",
+    owner: string | undefined,
     x: number,
     y: number,
     value: string,
@@ -24,6 +24,7 @@ export function renderLyrics(lyrics: SystemLyrics): Primitive[] {
   });
   return [
     ...lyrics.syllables.map((s) => text("lyric", s.eventId, s.textX, s.y, s.text, s.anchor)),
+    ...lyrics.verses.map((v) => text("verse-number", undefined, v.x, v.y, v.text, "start")),
     ...lyrics.hyphens.map((h) => text("hyphen", h.eventId, h.x, h.y, "-")),
     ...lyrics.elisions.map(
       (e): Primitive => {

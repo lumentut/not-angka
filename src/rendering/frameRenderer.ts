@@ -1,5 +1,4 @@
-import { INTERLUDE_LABEL_SIZE } from "../layout/interludeLabel";
-import { NOTATION, textWidth } from "../layout/notationMetrics";
+import { NOTATION, SECTION_LABEL_SIZE, textWidth } from "../layout/notationMetrics";
 import { chordCenter, KEY_CHANGE_SIZE, KEY_FRAME_PAD, LABEL_SIZE, TEMPO_MARK_SIZE, type KeyChangeMark, type SystemMarkings, type Volta } from "../layout/markings";
 import type { SystemLayout } from "../layout/systemLayout";
 import { barlineEdges } from "../layout/barlineShapes";
@@ -29,7 +28,7 @@ export function renderFrame(system: SystemLayout, bracket = true, scoreParts = 1
   );
   const inline = system.rows.flatMap((row): Primitive[] =>
     row.inlineLabel
-      ? [{ kind: "text", role: "section-label", owner: row.partId, x: row.inlineLabel.x, y: row.noteY, text: row.inlineLabel.text, size: INTERLUDE_LABEL_SIZE, anchor: "start", font: "text", bold: true, italic: true, tone: "ink" }]
+      ? [{ kind: "text", role: "section-label", owner: row.partId, x: row.inlineLabel.x, y: row.noteY, text: row.inlineLabel.text, size: SECTION_LABEL_SIZE, anchor: "start", font: "text", bold: true, italic: true, tone: "ink" }]
       : [],
   );
   labels.push(...inline);
@@ -176,7 +175,7 @@ export function renderMarkings(markings: SystemMarkings, headroom: number): Prim
   const barTop = headroom + NOTATION.digitY - NOTATION.barHalfHeight;
   const voltas = markings.voltas.flatMap((v) => renderVolta(v, voltaY - v.lift, barTop - VOLTA.barGap));
   // Labels and key changes sit above the volta band when the system has one.
-  const labelY = y + 2 - (markings.voltas.length ? NOTATION.headroom : 0);
+  const labelY = y + 2 - (markings.voltas.length ? NOTATION.headroom : 0) - (markings.labels.length ? NOTATION.sectionLift : 0);
   const labels = markings.labels.map(
     (l): Primitive => ({
       kind: "text",
@@ -184,7 +183,7 @@ export function renderMarkings(markings: SystemMarkings, headroom: number): Prim
       x: l.x + 2,
       y: labelY,
       text: `${l.text} :`,
-      size: LABEL_SIZE,
+      size: SECTION_LABEL_SIZE,
       anchor: "start",
       font: "text",
       bold: true,

@@ -14,6 +14,7 @@ export function drawnTop(system: Pick<PlacedSystem, "y" | "scale" | "headroom" |
     Number(markings.voltas.length > 0) +
     Number(markings.labels.length > 0 || markings.tempos.length > 0 || markings.keys.some((k) => !k.atBracket));
   // Chords and directions float above the first row, and may reach above the system's own top.
-  const used = Math.max(markings.reach, markings.bandLift + bands * NOTATION.headroom);
+  const lift = markings.labels.length > 0 ? NOTATION.sectionLift : 0;
+  const used = Math.max(markings.reach, markings.bandLift + bands * NOTATION.headroom + lift);
   return system.y + (system.headroom - used) * system.scale;
 }

@@ -9,11 +9,13 @@ import { bandLiftOf } from "./floating";
 import { NOTATION, textWidth } from "./notationMetrics";
 import { tupletMarks, type TupletMark } from "./tuplets";
 import { playsAny } from "../model/partSpan";
+import { breathXsOf } from "./breaths";
 import { interludeLabel, interludeLeadWidth, startsInterlude } from "./interludeLabel";
 import { takesNotes } from "../model/textBars";
 import { absentOver, drawnIn, shownAt } from "../model/rowPresence";
 import { groupLedThroughout, joinedLabel, joinedLabels, withOnsets, type BarPiece } from "../model/unisons";
 import { lyricsHiddenAt } from "../model/sharedLyrics";
+import { singsOneVerse } from "../model/sections";
 import type { MoveEdit, PullOption, PushOption, SystemPlan } from "./systemBreaking";
 
 /** A written piece with its horizontal centre (system coordinates, px). */
@@ -30,6 +32,8 @@ export type RowMeasure = {
   blankBeatXs: number[];
   /** Tuplet marks ("3" over a triplet), drawn above the duration lines. */
   tuplets: TupletMark[];
+  /** Breath marks (ADR 0079): the x of each, drawn above the row's notes. */
+  breathXs: number[];
 };
 
 /** One part on one system. `y` is the row's top, `noteY` the digit centre (system coordinates). */
@@ -211,7 +215,7 @@ const rowGroup = (music: ScoreMusic, part: ScorePart, plan: SystemPlan): string[
 /** Where an Intro / Interlude's name goes on this system: before the first note of the bar its run starts at. */
 function inlineLabelOf(music: ScoreMusic, part: ScorePart, bars: readonly MeasureBounds[]): Row["inlineLabel"] {
   const start = bars.find((b) => b.from === 0 && startsInterlude(music, part, b.measureIndex));
-  return start ? { text: interludeLabel(part), x: start.x - start.nameRoom } : null;
+  return start ? { text: interludeLabel(music, part, start.measureIndex), x: start.x - start.nameRoom } : null;
 }
 
 /** A row's label: the part's abbreviation, or the merged parts' joined ("SA."). */
@@ -232,6 +236,8 @@ function lyricLinesOf(music: ScoreMusic, partIndex: number, plan: SystemPlan): n
     for (const { onset, event } of withOnsets(part.measures[m.measureIndex].events))
       if (event.type === "note" && !lyricsHiddenAt(music.measures[m.measureIndex], part.id, onset))
         event.lyrics.forEach((lyric, line) => {
+          // A bar in a section sings one verse (ADR 0080).
+          if (line > 0 && singsOneVerse(music, m.measureIndex)) return;
           if (lyric && lyric.text.trim() !== "") lines = Math.max(lines, line + 1);
         });
   return lines;
@@ -292,7 +298,8 @@ export function headroomOf(music: ScoreMusic, plan: SystemPlan): number {
     plan.measures.some((m) => m.keyMark);
   const bands = Number(measures.some((m) => m.volta !== null)) + Number(labelled);
   // Chords and directions float and keep no room; the bands rise over what is under them.
-  return bands * NOTATION.headroom + bandLiftOf(measures, labelled);
+  const named = measures.some((m) => m.label.trim() !== "");
+  return bands * NOTATION.headroom + (named ? NOTATION.sectionLift : 0) + bandLiftOf(measures, labelled);
 }
 
 const stretchingColumns = (m: MeasurePlan) => m.columns.filter(stretches).length;
@@ -432,6 +439,7 @@ export function layoutSystem(
           groups: beamGroups(slices, events),
           blankBeatXs,
           tuplets: tupletMarks(slices, events),
+          breathXs: drawn ? breathXsOf(measure, m, columns) : [],
         };
       }),
     };
