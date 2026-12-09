@@ -56,7 +56,7 @@ const keyBoxes: Layer = (system, _music, profile) => system.measures.flatMap((bo
  * add a notation element by adding a layer, not by editing the others.
  */
 const LAYERS: Layer[] = [
-  (system, music) => renderFrame(system, system.bracket ?? true, music.parts.filter((p) => p.visible).length),
+  (system, music) => renderFrame(system, system.bracket ?? true, music.parts.filter((p) => p.visible && !p.interlude).length),
   (system) => renderMarkings(system.markings, system.headroom),
   notes,
   textBars,

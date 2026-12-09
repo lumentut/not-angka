@@ -23,7 +23,7 @@ A score is `{ title?, subtitle?, settings?, measures, parts }`. Every field mark
 | `barline`              | `"single"` (default), `"double"`, `"final"`, `"repeat_end"` or `"none"`                                      |
 | `repeat_start`         | `true` starts a repeated section here                                                                        |
 | `volta`                | `1` or `2`: this bar belongs to the first or second ending                                                   |
-| `label`                | A section name drawn over the bar: `"Intro / Interlude"`, `"Refr"`, `"Coda"` (bold italic, with a rule across the line when it opens one) |
+| `label`                | A section name drawn over the bar: `"Refr"`, `"Coda"` (bold italic) |
 | `navigation`           | `"fine"` or `"dc_al_fine"`: a jump mark at the end of the bar; "D.C. al Fine" goes back to the start and plays to the Fine |
 | `time`                 | A new time signature from this bar on                                                                        |
 | `key`, `key_at`        | A key change from this bar (`key_at` ticks into it)                                                          |
@@ -42,6 +42,7 @@ A score is `{ title?, subtitle?, settings?, measures, parts }`. Every field mark
 | `kind`                 | `"vocal"` (a sine tone; the only kind: this is a choir notation)    | `"vocal"`       |
 | `color`                | Playing-note color: `orchid`, `periwinkle`, `sky`, `ivory`, `sage`  | light blue      |
 | `span`                 | `{ "from": "m21", "to": "m24" }`: a part that only plays those bars | the whole song  |
+| `interlude`            | `true`: the score's Intro / Interlude, one row with its name written in line before its notes, outside the bracket and never in unison with another part | `false`         |
 | `id`                   | Needed only when something refers to the part (`unisons`)           | `p1`, `p2`, ... |
 
 **events** (a note or a rest)

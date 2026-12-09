@@ -14,17 +14,11 @@ const score = (measures: ScoreJson["measures"]): ScoreJson => ({
 const roles = (svg: string, role: string) => [...svg.matchAll(new RegExp(`<(text|line)[^>]*data-role="${role}"[^>]*>([^<]*)`, "g"))];
 
 describe("section labels and jump marks", () => {
-  it("draws a label as bold italic text with a colon, and a rule when it opens the system", () => {
+  it("draws a label as bold italic text with a colon, and no rule after it", () => {
     const svg = renderScoreToSvg(score([{ label: "Refr" }, {}, {}]), { annotate: true });
     expect(roles(svg, "section-label").map((m) => m[2])).toEqual(["Refr :"]);
     expect(roles(svg, "section-label")[0][0]).toMatch(/font-style="italic"/);
-    expect(roles(svg, "section-rule")).toHaveLength(1);
-  });
-
-  it("draws no rule for a label in the middle of a system", () => {
-    const svg = renderScoreToSvg(score([{}, { label: "Coda" }, {}]), { annotate: true });
-    expect(roles(svg, "section-label").map((m) => m[2])).toEqual(["Coda :"]);
-    expect(roles(svg, "section-rule")).toHaveLength(0);
+    expect(svg).not.toMatch(/section-rule/);
   });
 
   it("writes Fine and D.C. al Fine above the bars that carry them", () => {

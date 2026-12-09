@@ -78,6 +78,11 @@ export type ScorePart = {
   span?: PartSpan | null;
   /** Its color while it plays; absent or null = the default for its position (`partColorOf`). */
   color?: PartColor | null;
+  /**
+   * The score's Intro / Interlude: one row of its own with its name written above it (no part
+   * label, no bracket), never merged in unison with another part. Absent = an ordinary part.
+   */
+  interlude?: boolean;
 };
 export type BarlineType = "single" | "double" | "final" | "repeat_end" | "none";
 export type MeasureBreak = "line" | "page";

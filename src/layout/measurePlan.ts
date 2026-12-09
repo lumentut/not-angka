@@ -283,6 +283,8 @@ export const stretches = (column: Column): boolean =>
 
 const HEAVY_BARLINES = new Set(["double", "final", "repeat_end"]);
 
+import { interludeLeadWidth } from "./interludeLabel";
+
 export function planMeasure(
   music: ScoreMusic,
   measureIndex: number,
@@ -299,7 +301,8 @@ export function planMeasure(
   const lead =
     NOTATION.measurePad +
     (measure.repeat_start ? NOTATION.repeatStartWidth : 0) +
-    (keyMark?.pivots && keyMark.at === 0 ? NOTATION.pivotWidth + NOTATION.pivotGap : 0);
+    (keyMark?.pivots && keyMark.at === 0 ? NOTATION.pivotWidth + NOTATION.pivotGap : 0) +
+    interludeLeadWidth(music, measureIndex);
   const tail =
     NOTATION.measurePad +
     NOTATION.barWidth +
