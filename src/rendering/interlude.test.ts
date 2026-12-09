@@ -48,6 +48,11 @@ describe("Intro / Interlude part", () => {
     expect(roles(renderScoreToSvg(song, { annotate: true }), "measure-number").map((m) => m[2])).toEqual(["2", "3", "4"]);
   });
 
+  it("starts at the same x as the part labels (S., A.)", () => {
+    const xOf = (tag: string) => Number(/ x="([\d.]+)"/.exec(tag)![1]);
+    expect(xOf(roles(svg, "section-label")[0][0])).toBe(xOf(roles(svg, "part-label")[0][0]));
+  });
+
   it("is outside the bracket: only the system of voices has one", () => {
     expect(roles(svg, "bracket").length).toBeGreaterThan(0);
     const alone = renderScoreToSvg(
