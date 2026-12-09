@@ -10,7 +10,7 @@ import { plays } from "./partSpan";
 export const isTextBar = (measure: Pick<ScoreMeasure, "text_bar"> | undefined): boolean => !!measure?.text_bar;
 
 /** How many bars a measure counts as: a text bar its `bars`, every other measure one. */
-const barsOf = (measure: Pick<ScoreMeasure, "text_bar">): number => measure.text_bar?.bars ?? 1;
+export const barsOf = (measure: Pick<ScoreMeasure, "text_bar">): number => measure.text_bar?.bars ?? 1;
 
 /** The bar number each measure starts at, as printed: a text bar of 2 bars takes two numbers. */
 export function barNumbers(measures: readonly Pick<ScoreMeasure, "text_bar">[]): number[] {

@@ -3,7 +3,7 @@ import type { BarlineType, ScoreMusic } from "../schema/types";
 import { chordText } from "../notation/chords";
 import { NAVIGATION_TEXT } from "../notation/navigation";
 import { targetKey } from "../cursor/target";
-import { barNumberOf } from "../model/textBars";
+import { isInterludeBar, printedBarNumber } from "../model/interludeBars";
 import { bandLiftOf, bracketLiftOfBar, reachOf } from "./floating";
 import { holdsTick } from "./measureSegments";
 import { keyChangeAt } from "../notation/keys";
@@ -30,11 +30,8 @@ export type Volta = {
   /** How far it rides up over the dynamics of the bars under it (0 when they have none). */
   lift: number;
 };
-/**
- * A section label ("Refr :"), starting at `x`. When it opens a system a rule runs from its end to
- * `ruleTo` (the last bar line), as in the reference scores.
- */
-export type SectionLabel = { text: string; x: number; ruleTo: number | null };
+/** A section label ("Refr :"), starting at `x`. */
+export type SectionLabel = { text: string; x: number };
 /** A jump mark ("Fine", "D.C. al Fine"), right-aligned to `x`, the bar line that ends its bar. */
 export type NavigationMark = { text: string; x: number };
 /** A key change's "1 = F", starting at `x` (ADR 0010). */
@@ -82,14 +79,13 @@ export function layoutMarkings(
   const voltas: Volta[] = [];
   const labels: SectionLabel[] = [];
   const navigation: NavigationMark[] = [];
-  const ruleEnd = system.measures.at(-1)?.barX ?? system.width;
   const keys = keyChangeMarks(music, system);
   const tempos = tempoMarks(music, system);
   system.measures.forEach((bounds, i) => {
     const measure = music.measures[bounds.measureIndex];
     // A split bar's label sits where the bar starts, not over its second part.
     if (bounds.from === 0 && measure.label.trim())
-      labels.push({ text: measure.label.trim(), x: bounds.x, ruleTo: i === 0 ? ruleEndFor(bounds.x, [...keys, ...tempos], ruleEnd) : null });
+      labels.push({ text: measure.label.trim(), x: bounds.x });
     // A split bar's jump mark waits for the piece that ends the bar.
     if (measure.navigation && bounds.to === null)
       navigation.push({ text: NAVIGATION_TEXT[measure.navigation], x: bounds.barX });
@@ -129,9 +125,11 @@ export function layoutMarkings(
   const bracketLift = Math.max(0, ...voltas.map((v) => v.lift));
   for (const volta of voltas) volta.lift = bracketLift;
   const first = system.measures[0];
+  // The song's bar 1 (the voices' first, after any Intro / Interlude) and the interlude's bars have no number.
+  const number = first ? printedBarNumber(music, first.measureIndex) : 1;
   const measureNumber =
-    first && first.measureIndex > 0 && first.from === 0
-      ? { text: String(barNumberOf(music.measures, first.measureIndex)), x: system.left - MEASURE_NUMBER_NUDGE }
+    first && first.from === 0 && number > 1 && !isInterludeBar(music, first.measureIndex)
+      ? { text: String(number), x: system.left - MEASURE_NUMBER_NUDGE }
       : null;
   return {
     voltas,
@@ -153,12 +151,6 @@ export const KEY_CHANGE_SIZE = LABEL_SIZE + 1;
 /** Air between "1 = F" and its frame. */
 export const KEY_FRAME_PAD = { x: 3, y: 4 } as const;
 const LABEL_GAP = 8;
-
-/** A section rule stops short of a key change on the same line ("1 = F" sits in the label band). */
-function ruleEndFor(labelX: number, keys: readonly { x: number }[], end: number): number {
-  const next = keys.map((k) => k.x).filter((x) => x > labelX && !Number.isNaN(x));
-  return next.length ? Math.min(end, Math.min(...next) - 4) : end;
-}
 
 /** Size of the "♩ = 60" text: the same as "1 = F". */
 export const TEMPO_MARK_SIZE = KEY_CHANGE_SIZE;

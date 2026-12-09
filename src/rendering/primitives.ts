@@ -31,8 +31,6 @@ export type Role =
   | "volta"
   | "volta-number"
   | "section-label"
-  /** The line that runs on from a section label to the end of its system. */
-  | "section-rule"
   /** "Fine" or "D.C. al Fine" at the end of a bar. */
   | "navigation"
   | "measure-number"

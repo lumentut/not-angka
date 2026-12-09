@@ -49,7 +49,7 @@ function partOf(part: PartJson, index: number, measureCount: number): ScorePart 
   const id = part.id ?? `p${index + 1}`;
   if (part.measures.length !== measureCount)
     fail(`${path}.measures`, `has ${part.measures.length} measures but the score has ${measureCount}: every part needs one entry per measure`);
-  const { color, span } = part;
+  const { color, span, interlude } = part;
   return {
     id,
     name: part.name ?? "",
@@ -59,6 +59,7 @@ function partOf(part: PartJson, index: number, measureCount: number): ScorePart 
     slurs: part.slurs ?? [],
     ...(color !== undefined ? { color } : {}),
     ...(span !== undefined ? { span } : {}),
+    ...(interlude ? { interlude } : {}),
     measures: part.measures.map((m, bar) => ({
       events: (m.events ?? []).map((e, i) => eventOf(e, `${path}.measures[${bar}].events[${i}]`, `${id}_${bar + 1}_${i + 1}`)),
     })),

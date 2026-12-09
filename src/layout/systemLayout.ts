@@ -9,6 +9,7 @@ import { bandLiftOf } from "./floating";
 import { NOTATION, textWidth } from "./notationMetrics";
 import { tupletMarks, type TupletMark } from "./tuplets";
 import { playsAny } from "../model/partSpan";
+import { interludeLabel, interludeLeadWidth, startsInterlude } from "./interludeLabel";
 import { takesNotes } from "../model/textBars";
 import { absentOver, drawnIn, shownAt } from "../model/rowPresence";
 import { groupLedThroughout, joinedLabel, joinedLabels, withOnsets, type BarPiece } from "../model/unisons";
@@ -35,7 +36,12 @@ export type RowMeasure = {
 export type Row = {
   partIndex: number;
   partId: string;
+  /** The part's label at the left (empty for an Intro / Interlude, whose name is written above the row). */
   label: string;
+  /** The row is the score's Intro / Interlude part. */
+  interlude: boolean;
+  /** An Intro / Interlude's name, written in line with its notes where its bars begin (else null). */
+  inlineLabel: { text: string; x: number } | null;
   /** How many parts the row stands for: more than one where merged parts share it ("SA."). */
   partCount: number;
   y: number;
@@ -52,7 +58,10 @@ export type Row = {
 export type MeasureBounds = {
   measureIndex: number;
   measureId: string;
+  /** Where the bar begins (after the name of an Intro / Interlude that opens it). */
   x: number;
+  /** Room left of `x` that holds an Intro / Interlude's name (0 for any other bar). */
+  nameRoom: number;
   width: number;
   /** Centre of its closing bar line. */
   barX: number;
@@ -199,8 +208,15 @@ const piecesOf = (music: ScoreMusic, plan: SystemPlan): BarPiece[] =>
 const rowGroup = (music: ScoreMusic, part: ScorePart, plan: SystemPlan): string[] =>
   groupLedThroughout(piecesOf(music, plan), part.id) ?? [part.id];
 
+/** Where an Intro / Interlude's name goes on this system: before the first note of the bar its run starts at. */
+function inlineLabelOf(music: ScoreMusic, part: ScorePart, bars: readonly MeasureBounds[]): Row["inlineLabel"] {
+  const start = bars.find((b) => b.from === 0 && startsInterlude(music, part, b.measureIndex));
+  return start ? { text: interludeLabel(part), x: start.x - start.nameRoom } : null;
+}
+
 /** A row's label: the part's abbreviation, or the merged parts' joined ("SA."). */
 function rowLabel(music: ScoreMusic, part: ScorePart, group: readonly string[]): string {
+  if (part.interlude) return "";
   if (group.length < 2) return part.abbreviation;
   return joinedLabel(group.flatMap((id) => music.parts.find((p) => p.id === id) ?? []));
 }
@@ -229,7 +245,7 @@ function lyricLinesOf(music: ScoreMusic, partIndex: number, plan: SystemPlan): n
 export function musicLeft(music: ScoreMusic): number {
   const widest = Math.max(
     0,
-    ...[...music.parts.filter((p) => p.visible).map((p) => p.abbreviation), ...joinedLabels(music)].map(
+    ...[...music.parts.filter((p) => p.visible && !p.interlude).map((p) => p.abbreviation), ...joinedLabels(music)].map(
       (label) => textWidth(label, NOTATION.labelSize) * 1.1,
     ),
   );
@@ -339,12 +355,17 @@ export function layoutSystem(
   let x: number = left;
   const placed = plan.measures.map((m) => {
     const columns = placeColumns(m, x, fits.get(m.measureIndex) ?? { extraPerColumn: 0, keep: 1 });
-    const width = columns.right - x;
+    // An Intro / Interlude's name stands in the room ahead of its first bar, outside the bar: the
+    // bar (its box, selection and key mark) starts after it.
+    const nameRoom = m.from === 0 ? interludeLeadWidth(music, m.measureIndex) : 0;
+    const barLeft = x + nameRoom;
+    const width = columns.right - barLeft;
     const goesOn = m.to !== null;
     const bounds: MeasureBounds = {
       measureIndex: m.measureIndex,
       measureId: music.measures[m.measureIndex].id,
-      x,
+      x: barLeft,
+      nameRoom,
       width,
       barX: columns.barX,
       centers: columns.centers,
@@ -353,7 +374,7 @@ export function layoutSystem(
       plannedWidth: goesOn ? width : plannedWidth(m),
       from: m.from,
       to: m.to,
-      keyMark: placeKeyMark(music, m, x, columns.centers),
+      keyMark: placeKeyMark(music, m, barLeft, columns.centers),
       closingKeyBox: placeClosingKeyBox(m, columns.right),
     };
     x = columns.right;
@@ -375,6 +396,8 @@ export function layoutSystem(
       partIndex,
       partId: part.id,
       label: rowLabel(music, part, group),
+      interlude: part.interlude === true,
+      inlineLabel: inlineLabelOf(music, part, placed.map((p) => p.bounds)),
       partCount: group.length,
       y,
       noteY: y + NOTATION.digitY,

@@ -1,5 +1,6 @@
+import { INTERLUDE_LABEL_SIZE } from "../layout/interludeLabel";
 import { NOTATION, textWidth } from "../layout/notationMetrics";
-import { chordCenter, KEY_CHANGE_SIZE, KEY_FRAME_PAD, LABEL_SIZE, TEMPO_MARK_SIZE, type KeyChangeMark, type SectionLabel, type SystemMarkings, type Volta } from "../layout/markings";
+import { chordCenter, KEY_CHANGE_SIZE, KEY_FRAME_PAD, LABEL_SIZE, TEMPO_MARK_SIZE, type KeyChangeMark, type SystemMarkings, type Volta } from "../layout/markings";
 import type { SystemLayout } from "../layout/systemLayout";
 import { barlineEdges } from "../layout/barlineShapes";
 import type { Primitive } from "./primitives";
@@ -11,7 +12,7 @@ import type { Primitive } from "./primitives";
  * Only a score of one part (a melody) goes without. `scoreParts`: how many parts the score shows.
  */
 export function renderFrame(system: SystemLayout, bracket = true, scoreParts = 1): Primitive[] {
-  const labels = system.rows.map(
+  const labels = system.rows.filter((row) => !row.interlude).map(
     (row): Primitive => ({
       kind: "text",
       role: "part-label",
@@ -26,10 +27,18 @@ export function renderFrame(system: SystemLayout, bracket = true, scoreParts = 1
       tone: "ink",
     }),
   );
-  const parts = system.rows.reduce((sum, row) => sum + row.partCount, 0);
-  if (!bracket || Math.max(parts, scoreParts) < 2) return labels;
-  const top = system.rows[0].noteY - NOTATION.barHalfHeight - 2;
-  const last = system.rows[system.rows.length - 1];
+  const inline = system.rows.flatMap((row): Primitive[] =>
+    row.inlineLabel
+      ? [{ kind: "text", role: "section-label", owner: row.partId, x: row.inlineLabel.x, y: row.noteY, text: row.inlineLabel.text, size: INTERLUDE_LABEL_SIZE, anchor: "start", font: "text", bold: true, italic: true, tone: "ink" }]
+      : [],
+  );
+  labels.push(...inline);
+  // The bracket joins the voices; an Intro / Interlude row stands outside it.
+  const voiceRows = system.rows.filter((row) => !row.interlude);
+  const parts = voiceRows.reduce((sum, row) => sum + row.partCount, 0);
+  if (!bracket || voiceRows.length === 0 || Math.max(parts, scoreParts) < 2) return labels;
+  const top = voiceRows[0].noteY - NOTATION.barHalfHeight - 2;
+  const last = voiceRows[voiceRows.length - 1];
   const bottom = last.y + last.height - last.gap;
   return [...bracketShapes(top, bottom), ...labels];
 }
@@ -104,7 +113,6 @@ export function toRoman(n: number): string {
 }
 
 /** Volta bracket proportions (px): the numeral's circle, the slanted ends, the air above bars. */
-const SECTION_RULE_GAP = 6;
 const VOLTA = { radius: NOTATION.voltaRadius, slant: 4, numberSize: 11, barGap: 6 } as const;
 
 /**
@@ -169,8 +177,8 @@ export function renderMarkings(markings: SystemMarkings, headroom: number): Prim
   const voltas = markings.voltas.flatMap((v) => renderVolta(v, voltaY - v.lift, barTop - VOLTA.barGap));
   // Labels and key changes sit above the volta band when the system has one.
   const labelY = y + 2 - (markings.voltas.length ? NOTATION.headroom : 0);
-  const labels = markings.labels.flatMap((l): Primitive[] => [
-    {
+  const labels = markings.labels.map(
+    (l): Primitive => ({
       kind: "text",
       role: "section-label",
       x: l.x + 2,
@@ -182,9 +190,8 @@ export function renderMarkings(markings: SystemMarkings, headroom: number): Prim
       bold: true,
       italic: true,
       tone: "ink",
-    },
-    ...(l.ruleTo === null ? [] : [sectionRule(l, labelY)]),
-  ]);
+    }),
+  );
   const navigation = markings.navigation.map(
     (n): Primitive => ({
       kind: "text",
@@ -247,21 +254,6 @@ export function renderMarkings(markings: SystemMarkings, headroom: number): Prim
       ]
     : [];
   return [...renderChords(markings, headroom), ...voltas, ...labels, ...navigation, ...tempos, ...keys, ...number];
-}
-
-/** The thin line from the end of a section label to the end of its system. */
-function sectionRule(label: SectionLabel, y: number): Primitive {
-  const start = label.x + 2 + textWidth(`${label.text} :`, LABEL_SIZE) * 1.1 + SECTION_RULE_GAP;
-  return {
-    kind: "line",
-    role: "section-rule",
-    x1: start,
-    y1: y,
-    x2: Math.max(start, label.ruleTo ?? start),
-    y2: y,
-    width: 0.6,
-    tone: "rule",
-  };
 }
 
 /** The frame around "1 = F" (the text is set on its centre line, `y`). */
