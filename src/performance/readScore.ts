@@ -2,10 +2,12 @@ import { sectionKinds } from "../model/sections";
 import type { ScoreEvent, ScoreInput, ScoreMeasure, ScorePart, SectionKind } from "../schema/types";
 import type { MeasureMark, PlaybackPart, PlaybackScore, WrittenNote } from "./model";
 
-const written = (event: ScoreEvent): WrittenNote =>
-  event.type === "note"
+const written = (event: ScoreEvent): WrittenNote => ({
+  ...(event.type === "note"
     ? { id: event.id, duration: event.duration, degree: event.degree, octave: event.octave ?? 0, accidental: event.accidental ?? null, tie: Boolean(event.tie) }
-    : { id: event.id, duration: event.duration, degree: null, octave: 0, accidental: null, tie: false };
+    : { id: event.id, duration: event.duration, degree: null, octave: 0, accidental: null, tie: false }),
+  bracketed: Boolean(event.bracketed),
+});
 
 const markOf = (measure: ScoreMeasure, section: SectionKind | null): MeasureMark => {
   const directions = measure.directions ?? [];

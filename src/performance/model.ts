@@ -12,6 +12,8 @@ export type WrittenNote = {
   octave: number;
   accidental: "sharp" | "flat" | null;
   tie: boolean;
+  /** Written "(0)": given up to the Coda when going there. */
+  bracketed?: boolean;
 };
 
 export type Dynamic = { at: number; level: string };

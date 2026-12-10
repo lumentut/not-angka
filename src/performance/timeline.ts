@@ -1,6 +1,7 @@
 import { parseMeter, TICKS_PER_QUARTER, isValidPickup } from "../notation/time";
 import { toMidi } from "../notation/pitch";
 import type { Cue, PerformedNote, Performance, PlayedMeasure, TempoChange } from "../playback/types";
+import { playedBars, type PlayedBar } from "./codaCut";
 import { levelCurve } from "./dynamics";
 import type { PlaybackPart, PlaybackScore, WrittenNote } from "./model";
 import { playOrder } from "./playOrder";
@@ -44,11 +45,11 @@ function measureLength(score: PlaybackScore, index: number, meter: string, picku
 const phaseOf = (index: number, meter: string, pickup: number) => (pickup && index === 0 ? barTicks(meter) - pickup : 0);
 
 /** Each written event of a part in playing order, with its start, bar index and onset in the bar. */
-function* placed(part: PlaybackPart, played: readonly PlayedMeasure[], indexes: readonly number[]) {
+function* placed(part: PlaybackPart, played: readonly PlayedMeasure[], bars: readonly PlayedBar[]) {
   for (let i = 0; i < played.length; i += 1) {
     let onset = 0;
-    for (const event of part.measures[indexes[i]]) {
-      yield { event, start: played[i].start + onset, index: indexes[i], onset };
+    for (const event of bars[i].events.get(part.id)!) {
+      yield { event, start: played[i].start + onset, index: bars[i].index, onset };
       onset += event.duration;
     }
   }
@@ -59,12 +60,12 @@ function* partNotes(
   score: PlaybackScore,
   part: PlaybackPart,
   played: readonly PlayedMeasure[],
-  indexes: readonly number[],
+  bars: readonly PlayedBar[],
 ): Generator<PerformedNote> {
   const keys = keysOf(score);
   let pending: PerformedNote | null = null;
   let pendingTied = false;
-  for (const { event, start, index, onset } of placed(part, played, indexes)) {
+  for (const { event, start, index, onset } of placed(part, played, bars)) {
     if (event.degree === null) {
       if (pending) yield pending;
       pending = null;
@@ -85,26 +86,26 @@ function* partNotes(
   if (pending) yield pending;
 }
 
-const partCues = (part: PlaybackPart, played: readonly PlayedMeasure[], indexes: readonly number[]): Cue[] =>
-  [...placed(part, played, indexes)].map(({ event, start }: { event: WrittenNote; start: number }) => ({
+const partCues = (part: PlaybackPart, played: readonly PlayedMeasure[], bars: readonly PlayedBar[]): Cue[] =>
+  [...placed(part, played, bars)].map(({ event, start }: { event: WrittenNote; start: number }) => ({
     part_id: part.id,
     event_id: event.id,
     start,
     duration: event.duration,
   }));
 
-function playedMeasures(score: PlaybackScore, meters: string[], lengths: number[], indexes: number[], pickup: number): PlayedMeasure[] {
+function playedMeasures(score: PlaybackScore, meters: string[], bars: readonly PlayedBar[], pickup: number): PlayedMeasure[] {
   let start = 0;
-  return indexes.map((index) => {
+  return bars.map(({ index, length }) => {
     const meter = meters[index];
     const measure: PlayedMeasure = {
       measure_id: score.measures[index].id,
       start,
-      duration: lengths[index],
+      duration: length,
       beat_duration: parseMeter(meter).beatTicks,
       phase: phaseOf(index, meter, pickup),
     };
-    start += lengths[index];
+    start += length;
     return measure;
   });
 }
@@ -141,14 +142,15 @@ export function buildPerformance(score: PlaybackScore): Performance {
   const meters = metersOf(score);
   const pickup = pickupOf(score, meters);
   const lengths = meters.map((meter, i) => measureLength(score, i, meter, pickup));
-  const indexes = playOrder(score.measures, score.verses);
-  const played = playedMeasures(score, meters, lengths, indexes, pickup);
+  const bars = playedBars(score, playOrder(score.measures, score.verses), lengths);
+  const indexes = bars.map((bar) => bar.index);
+  const played = playedMeasures(score, meters, bars, pickup);
   const levelAt = levelCurve(score.measures, played, indexes);
   const sung = score.parts
-    .flatMap((part) => [...partNotes(score, part, played, indexes)])
+    .flatMap((part) => [...partNotes(score, part, played, bars)])
     .map((note) => ({ ...note, level: levelAt(note.start) }));
   const notes = sung.sort(byStartThenPart);
-  const cues = score.parts.flatMap((part) => partCues(part, played, indexes)).sort(byStartThenPart);
+  const cues = score.parts.flatMap((part) => partCues(part, played, bars)).sort(byStartThenPart);
   return {
     tempo: score.tempo,
     ticks_per_quarter: TICKS_PER_QUARTER,
