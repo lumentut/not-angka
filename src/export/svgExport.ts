@@ -1,4 +1,9 @@
 import type { ScoreMusic } from "../schema/types";
+import type { ElementLayer, PageElement } from "../schema/elements";
+import { elementSvg } from "../elements/elementSvg";
+import { standaloneStack } from "../elements/fonts";
+import { elementsOnPage } from "../elements/placement";
+import type { TextMeasure } from "../elements/textLayout";
 
 import { CONTINUATION_TOP_GAP, pageMetrics } from "../geometry/metrics";
 import type { PageSetup } from "../geometry/pageSetup";
@@ -30,6 +35,12 @@ export type SvgOptions = {
   style?: SvgStyle;
   /** Add `data-role` and `data-owner` to every shape, so a viewer can find what a shape draws. */
   annotate?: boolean;
+  /** Where an uploaded image's bytes are (a URL or data URL); without it images are left out. */
+  imageHref?: (assetId: string) => string | null;
+  /** How a font stack is written into the file; by default the app's CSS variables are dropped. */
+  fontStack?: (stack: string) => string;
+  /** Measures a custom text box's words; the browser's canvas by default. */
+  measure?: TextMeasure;
 };
 
 const PAGE_GAP = 24;
@@ -39,14 +50,11 @@ const escapeXml = (value: string) =>
 
 const num = (n: number) => String(Math.round(n * 100) / 100);
 
-/** Font stacks without the app's CSS variables, which mean nothing outside the app. */
-const standaloneStack = (stack: string) =>
-  escapeXml(stack.replace(/var\([^)]*\),\s*/g, ""));
 
 type Fonts = Record<FontRole, string>;
 type Palette = Record<Tone, string>;
 /** What a writer needs besides the shape: the fonts, the colors, and whether to annotate. */
-type Context = { fonts: Fonts; colors: Palette; annotate: boolean };
+type Context = { fonts: Fonts; colors: Palette; annotate: boolean; options: SvgOptions };
 
 type SvgWriters = {
   [K in Primitive["kind"]]: (p: Extract<Primitive, { kind: K }>, context: Context) => string;
@@ -79,19 +87,24 @@ export type SvgExportInput = {
   setup: PageSetup;
   meta: PageMeta;
   profile?: NotationProfile;
+  /** Custom text and images (ADR 0081). */
+  elements?: readonly PageElement[];
 };
 
-const contextOf = (setup: PageSetup, { style = PRINT_STYLE, annotate = false }: SvgOptions): Context => {
+const contextOf = (setup: PageSetup, options: SvgOptions): Context => {
+  const { style = PRINT_STYLE, annotate = false, fontStack = standaloneStack } = options;
   const fonts = resolveFonts(setup);
+  const written = (stack: string) => escapeXml(fontStack(stack));
   return {
     fonts: {
-      notes: standaloneStack(fonts.notes),
-      text: standaloneStack(fonts.text),
-      lyrics: standaloneStack(fonts.lyrics),
-      volta: standaloneStack(fonts.volta),
+      notes: written(fonts.notes),
+      text: written(fonts.text),
+      lyrics: written(fonts.lyrics),
+      volta: written(fonts.volta),
     },
     colors: { ink: style.ink, rule: style.rule },
     annotate,
+    options,
   };
 };
 
@@ -128,7 +141,18 @@ function pageBody(input: SvgExportInput, index: number, context: Context, style:
   );
   // Under the notation, so what it paints (the playing notes) never covers a digit.
   const cursor = cursorLayer ? `<g data-layer="cursor" transform="translate(${origin.x} ${origin.y})"></g>` : "";
-  return `<rect width="${m.width}" height="${m.height}" fill="${style.page}"/>${words.map((p) => primitiveToSvg(p, context)).join("")}${cursor}${systems.join("")}`;
+  const layer = (name: ElementLayer) =>
+    elementsOnPage(input.elements ?? [], { number: index + 1, total: pages.length, size: m, layer: name })
+      .map((element) =>
+        elementSvg(element, {
+          imageHref: context.options.imageHref,
+          measure: context.options.measure,
+          fontStack: context.options.fontStack ?? standaloneStack,
+          ink: style.ink,
+        }),
+      )
+      .join("");
+  return `<rect width="${m.width}" height="${m.height}" fill="${style.page}"/>${layer("back")}${words.map((p) => primitiveToSvg(p, context)).join("")}${cursor}${systems.join("")}${layer("front")}`;
 }
 
 /** One page as a standalone `<svg>` (what a viewer shows), with an empty cursor layer under the notation. */

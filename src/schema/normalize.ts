@@ -125,5 +125,6 @@ export function normalizeScore(json: ScoreJson): ScoreInput {
     measures: json.measures.map(measureOf),
     parts: json.parts.map((p, i) => partOf(p, i, json.measures.length)),
     ...(json.sections?.length ? { sections: json.sections.map((section) => ({ ...section })) } : {}),
+    ...(json.elements?.length ? { elements: json.elements.map((element) => ({ ...element })) } : {}),
   };
 }

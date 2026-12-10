@@ -10,6 +10,7 @@ import type {
   ScorePart,
   ScoreSection,
   ScoreSettings,
+  PageElement,
 } from "./types";
 
 type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
@@ -65,6 +66,8 @@ export type ScoreJson = {
   parts: PartJson[];
   /** Intro, interlude, refrain and coda ranges (ADR 0080); a bar in none is a verse bar. */
   sections?: ScoreSection[];
+  /** Custom text and images placed on the pages (ADR 0081). */
+  elements?: PageElement[];
 };
 
 export type { Chord, Direction, PaperSize };
