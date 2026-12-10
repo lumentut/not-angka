@@ -90,4 +90,6 @@ export type PlayerOptions = {
   labels?: Partial<PlayerLabels>;
   /** Load the editor's fonts (default true). Set false when your page already sets the notation in its own fonts. */
   fonts?: boolean;
+  /** Where the bytes of a score's uploaded images are; without it its custom images are left out. */
+  imageHref?: (assetId: string) => string | null;
 };

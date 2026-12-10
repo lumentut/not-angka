@@ -128,3 +128,17 @@ the time signature. Digits are always read in the key in force where they start.
 **Dynamics.** In a measure's `directions`, `{"type": "dynamic", "at": 0, "level": "p"}` (`ppp pp p mp mf f ff fff`)
 and `{"type": "hairpin", "at": 480, "shape": "cresc", "end": {"measure": "m3", "at": 0}}` (`cresc` or `dim`) are
 drawn and change how loud the notes play. A score with none plays at `mf`.
+
+## Custom text and images
+
+`elements` places things that are not music on the pages. Each has `id`, `type` (`"text"` or
+`"image"`), `page` (from 1), `x`, `y`, `width`, `height` in page px on a page of size
+`frame: { width, height }`, `rotation` (degrees), `opacity` (0 to 1), `layer` (`"front"` or
+`"back"` of the notation), `locked` and `visible`. The array order is the stacking order.
+
+- Text: `content`, and `style` with `font` (`arial`, `times`, `georgia`, `roboto`, `inter`), `size`,
+  `bold`, `italic`, `underline`, `color` (`#rrggbb`; black is drawn in the page's ink), `align`,
+  `valign`.
+- Image: `image: { asset_id, width, height, mime }` and `keep_ratio`. The score holds no file: give
+  the player or `renderScoreToSvg` an `imageHref(assetId)` option that returns its address, or
+  images are left out.

@@ -1,3 +1,5 @@
+import type { PageElement } from "./elements";
+
 /**
  * Mirrors backend/apps/scores (score content schema version 2, see apps/scores/schema.py).
  * Time is integer ticks (TICKS_PER_QUARTER per quarter note). Ids are client-generated, stable
@@ -208,6 +210,8 @@ export type TextBar = { text: string; bars: number };
 export type SectionKind = "intro" | "interlude" | "intro_interlude" | "refrain" | "coda";
 /** A run of consecutive bars, named by their ids (inclusive). */
 export type ScoreSection = { id: string; kind: SectionKind; from: string; to: string };
+export type * from "./elements";
+
 /** The musical content of a score. `sections` is absent in scores saved before ADR 0080. */
 export type ScoreMusic = { measures: ScoreMeasure[]; parts: ScorePart[]; sections?: ScoreSection[] };
 export type PaperSize = "a4" | "letter" | "f4" | "legal";
@@ -311,4 +315,6 @@ export type ScoreInput = ScoreMusic & {
   title: string;
   subtitle: string;
   settings: ScoreSettings;
+  /** Custom text and images on the pages (ADR 0081); absent = none. Not part of the music. */
+  elements?: PageElement[];
 };

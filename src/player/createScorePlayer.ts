@@ -82,7 +82,7 @@ export function createScorePlayer(
     loaded = loadScore(next);
     root.querySelector(`.${CLASS.pages}`)?.remove();
     controlBar?.element.remove();
-    pagesView = renderPages(doc, loaded, SCORE_STYLES[theme]);
+    pagesView = renderPages(doc, loaded, SCORE_STYLES[theme], options.imageHref);
     painter = createCursorPainter(loaded, pagesView.cursorLayers, (line) => followCursor(pagesView.element, line, reducedMotion()), {
       scope: `.${CLASS.root}[data-nlp-id="${id}"]`,
       setStyle: (css) => void (playingStyle.textContent = css),

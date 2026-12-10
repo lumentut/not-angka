@@ -8,5 +8,5 @@ import { loadScore } from "./loadScore";
  */
 export function renderScoreToSvg(score: ScoreJson, options: SvgOptions = {}): string {
   const { view, pages } = loadScore(score);
-  return exportScoreSvg({ pages, music: view.music, setup: view.setup, meta: view.meta }, options);
+  return exportScoreSvg({ pages, music: view.music, setup: view.setup, meta: view.meta, elements: view.elements }, options);
 }

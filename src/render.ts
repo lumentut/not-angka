@@ -15,6 +15,7 @@ export { normalizeScore, ScoreFormatError } from "./schema/normalize";
 export type { ChordJson, EventJson, LyricJson, MeasureJson, NoteJson, PartJson, RestJson, ScoreJson, SettingsJson } from "./schema/scoreJson";
 export type { ScoreInput as Score } from "./schema/types";
 export type { SvgOptions, SvgStyle } from "./export/svgExport";
+export type { ElementAlign, ElementFont, ElementLayer, ElementTextStyle, ElementVerticalAlign, ImageElement, ImageMime, PageElement, TextElement } from "./schema/elements";
 
 // What a host page builds its own page view around: the score as pages and the page facts.
 export { scoreViewOf } from "./schema/scoreView";
