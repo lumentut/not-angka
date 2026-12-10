@@ -58,6 +58,7 @@ export type Role =
   | "dynamic"
   | "expression"
   | "hairpin"
+  | "ritardando"
   /** Title, subtitle, info, credits, header and footer text (only the SVG export draws these). */
   | "page-text";
 

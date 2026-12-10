@@ -36,6 +36,13 @@ const hasDirections = (bar: Bar) =>
 
 const hasFermatas = (bar: Bar) => (bar.fermatas ?? []).length > 0;
 
+/** How far "rit." rides up from the chords' line to clear a chord. */
+export const RIT_LIFT = (NOTATION.chordSize + NOTATION.ritSize) / 2;
+/** How far "rit." reaches above the row on the chords' line. */
+const RIT_REACH = NOTATION.chordAir + (NOTATION.chordSize + NOTATION.ritSize) / 2 - BEAT_LINE;
+
+const hasRit = (bar: Bar) => (bar.directions ?? []).some((d) => d.type === "ritardando");
+
 /** How far what is written in a bar reaches above the row (0: nothing). */
 export const barReach = (bar: Bar): number => {
   const onChordLine = hasChords(bar) || hasFermatas(bar);
@@ -43,6 +50,7 @@ export const barReach = (bar: Bar): number => {
     onChordLine ? CHORD_REACH : 0,
     hasChords(bar) && hasFermatas(bar) ? CHORD_REACH + FERMATA_LIFT : 0,
     hasDirections(bar) ? DYNAMIC_REACH + (onChordLine ? CHORD_LIFT : 0) : 0,
+    hasRit(bar) ? RIT_REACH + (onChordLine ? RIT_LIFT : 0) : 0,
   );
 };
 

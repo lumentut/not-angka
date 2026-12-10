@@ -1,11 +1,11 @@
 import { parseMeter, TICKS_PER_QUARTER, isValidPickup } from "../notation/time";
 import { toMidi } from "../notation/pitch";
-import type { Cue, PerformedNote, Performance, PlayedMeasure, TempoChange } from "../playback/types";
+import type { Cue, PerformedNote, Performance, PlayedMeasure } from "../playback/types";
 import { playedBars, type PlayedBar } from "./codaCut";
 import { levelCurve } from "./dynamics";
-import { FERMATA_HOLD, heldSpans } from "./fermata";
 import type { PlaybackPart, PlaybackScore, WrittenNote } from "./model";
 import { playOrder } from "./playOrder";
+import { tempoChanges } from "./tempo";
 
 /** The time signature in force in each measure (a change holds until the next one). */
 function metersOf(score: PlaybackScore): string[] {
@@ -109,36 +109,6 @@ function playedMeasures(score: PlaybackScore, meters: string[], bars: readonly P
     start += length;
     return measure;
   });
-}
-
-/**
- * Where the tempo differs from the one before. A bar without its own tempo keeps the one in force
- * as it is played, so a repeat that jumps back keeps going at the tempo reached unless the bar it
- * returns to names its own. A fermata slows its held stretch (ADR 0085), after which the tempo in
- * force returns.
- */
-function tempoChanges(score: PlaybackScore, played: PlayedMeasure[], bars: readonly PlayedBar[]): TempoChange[] {
-  // By tick, in time order: what a bar's start says replaces a hold ending on the same tick.
-  const marks = new Map<number, number>();
-  let current = score.tempo;
-  played.forEach((measure, i) => {
-    const bar = score.measures[bars[i].index];
-    current = bar.tempo ?? current;
-    marks.set(measure.start, current);
-    for (const [from, to] of heldSpans(bar.fermatas, bars[i])) {
-      marks.set(measure.start + from, current / FERMATA_HOLD);
-      marks.set(measure.start + to, current);
-    }
-  });
-  const changes: TempoChange[] = [];
-  const end = played.reduce((sum, m) => sum + m.duration, 0);
-  let sounding = score.tempo;
-  for (const [start, tempo] of marks) {
-    if (start >= end || tempo === sounding) continue;
-    changes.push({ start, tempo });
-    sounding = tempo;
-  }
-  return changes;
 }
 
 const byStartThenPart = (a: { start: number; part_id: string }, b: { start: number; part_id: string }) =>

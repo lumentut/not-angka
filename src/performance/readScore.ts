@@ -30,6 +30,9 @@ const markOf = (measure: ScoreMeasure, section: SectionKind | null): MeasureMark
     hairpins: directions.flatMap((d) =>
       d.type === "hairpin" ? [{ at: d.at, shape: d.shape, endMeasure: d.end.measure, endAt: d.end.at }] : [],
     ),
+    ritardandos: directions.flatMap((d) =>
+      d.type === "ritardando" ? [{ at: d.at, endMeasure: d.end.measure, endAt: d.end.at }] : [],
+    ),
     chords: (measure.chords ?? []).map(({ at, root, accidental, quality, bass }) => ({ at, root, accidental, quality, bass })),
   };
 };

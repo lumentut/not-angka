@@ -92,6 +92,8 @@ export const NOTATION = {
   beatLineGap: 2,
   dynamicSize: 13,
   expressionSize: 10,
+  /** "rit." (ADR 0086): larger than expression text, as it changes how the music is sung. */
+  ritSize: 15,
   hairpinHalf: 3.5,
   /**
    * Tuplets: extra room above a row that has one, the size of its number, and the air between

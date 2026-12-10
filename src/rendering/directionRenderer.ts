@@ -1,8 +1,17 @@
 import type { DynamicLevel } from "../schema/types";
 import type { PlacedDirection, SystemDirections } from "../layout/directions";
-import { NOTATION } from "../layout/notationMetrics";
+import { NOTATION, textWidth } from "../layout/notationMetrics";
 import { dynamicPath } from "./dynamicGlyphs";
 import type { Primitive } from "./primitives";
+
+/** A ritardando's word, the air after it, and its dashes (px). */
+const RIT = "rit.";
+const DASH = 4;
+const DASH_GAP = 3;
+/** How far the dashes sit below the line the word is set on. */
+const DASH_DROP = 1.4;
+/** How much wider than the estimate bold italic runs. */
+const BOLD_WIDTH = 1.2;
 
 type Renderer<K extends PlacedDirection["kind"]> = (item: Extract<PlacedDirection, { kind: K }>, y: number) => Primitive[];
 
@@ -28,6 +37,22 @@ const DIRECTION_RENDERERS: { [K in PlacedDirection["kind"]]: Renderer<K> } = {
   text: (item, y) => [
     { kind: "text", role: "expression", owner: item.key, x: item.x, y, text: item.text, size: NOTATION.expressionSize, anchor: "start", font: "text", italic: true, tone: "ink" },
   ],
+  // "rit." and a dashed line to its last note; a part carried on from the line above has no word.
+  ritardando: (item, y) => {
+    const word: Primitive[] = item.openStart
+      ? []
+      : [{ kind: "text", role: "ritardando", owner: item.key, x: item.x1, y, text: RIT, size: NOTATION.ritSize, anchor: "start", font: "text", bold: true, italic: true, tone: "ink" }];
+    const from = item.openStart ? item.x1 : item.x1 + textWidth(RIT, NOTATION.ritSize) * BOLD_WIDTH + DASH_GAP;
+    const dashes = Math.max(0, Math.ceil((item.x2 - from) / (DASH + DASH_GAP)));
+    const middle = y + DASH_DROP;
+    return [
+      ...word,
+      ...Array.from({ length: dashes }, (_, i): Primitive => {
+        const x1 = from + i * (DASH + DASH_GAP);
+        return { kind: "line", role: "ritardando", owner: item.key, x1, y1: middle, x2: Math.min(item.x2, x1 + DASH), y2: middle, width: 0.8, tone: "ink" };
+      }),
+    ];
+  },
   hairpin: (item, y) => {
     const middle = y - NOTATION.dynamicSize * 0.23; // the middle of the dynamics' x-height
     const half = NOTATION.hairpinHalf;

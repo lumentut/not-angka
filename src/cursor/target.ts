@@ -61,7 +61,7 @@ const CODECS: KeyCodecs = {
   },
 };
 
-const DIRECTION_TYPES: readonly DirectionType[] = ["dynamic", "text", "hairpin"];
+const DIRECTION_TYPES: readonly DirectionType[] = ["dynamic", "text", "hairpin", "ritardando"];
 const isDirectionType = (type: string | undefined): type is DirectionType =>
   DIRECTION_TYPES.includes(type as DirectionType);
 

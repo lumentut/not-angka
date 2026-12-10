@@ -26,6 +26,7 @@ export type ChordMark = {
   bass: { root: NoteLetter; accidental: Accidental | null } | null;
 };
 export type Hairpin = { at: number; shape: string; endMeasure: string; endAt: number };
+export type Ritardando = { at: number; endMeasure: string; endAt: number };
 
 /** What a measure is for every part: its meter, bar line, repeat marks, key and dynamics. */
 export type MeasureMark = {
@@ -52,6 +53,7 @@ export type MeasureMark = {
   fermatas: number[];
   dynamics: Dynamic[];
   hairpins: Hairpin[];
+  ritardandos: Ritardando[];
   /** Chord symbols in time order: written and shown above the music, never sounded. */
   chords: ChordMark[];
 };
