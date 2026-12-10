@@ -37,8 +37,11 @@ export type Role =
   | "volta"
   | "volta-number"
   | "section-label"
-  /** "Fine" or "D.C. al Fine" at the end of a bar. */
+  /** A jump mark ("Fine", "D.S. al Coda") at the end of a bar. */
   | "navigation"
+  /** The Segno and Coda signs over the start of a bar. */
+  | "segno"
+  | "coda"
   | "measure-number"
   /** The text of a text bar ("2 bars instr."). */
   | "text-bar"
