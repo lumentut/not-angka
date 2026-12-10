@@ -9,6 +9,19 @@ export type PlayedBar = {
   events: ReadonlyMap<string, readonly WrittenNote[]>;
 };
 
+/** Where the longest event any part starts at `tick` ends; `tick` when none starts there. */
+export function endOf(bar: PlayedBar, tick: number): number {
+  let end = tick;
+  for (const events of bar.events.values()) {
+    let onset = 0;
+    for (const event of events) {
+      if (onset === tick) end = Math.max(end, tick + event.duration);
+      onset += event.duration;
+    }
+  }
+  return Math.min(end, bar.length);
+}
+
 const inCoda = (measure: MeasureMark) => measure.coda || measure.section === "coda";
 const entersCoda = (measure: MeasureMark, following: MeasureMark) => inCoda(following) && !inCoda(measure);
 

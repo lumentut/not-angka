@@ -211,7 +211,9 @@ export type HairpinShape = "cresc" | "dim";
 export type Direction =
   | { type: "dynamic"; at: number; level: DynamicLevel }
   | { type: "text"; at: number; text: string }
-  | { type: "hairpin"; at: number; shape: HairpinShape; end: { measure: string; at: number } };
+  | { type: "hairpin"; at: number; shape: HairpinShape; end: { measure: string; at: number } }
+  /** "rit." (ADR 0086): playback slows from here to the note at `end`. */
+  | { type: "ritardando"; at: number; end: { measure: string; at: number } };
 export type DirectionType = Direction["type"];
 /** Text written across a bar's parts in place of notes; it lasts `bars` bars (1-99). */
 export type TextBar = { text: string; bars: number };

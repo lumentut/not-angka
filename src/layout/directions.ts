@@ -3,21 +3,22 @@ import type { Direction, DynamicLevel, ScoreMusic } from "../schema/types";
 import { targetKey } from "../cursor/target";
 import type { ElementBox } from "./elementBoxes";
 import { dynamicBox, dynamicWidth, DESCENT_EM } from "../rendering/dynamicGlyphs";
-import { CHORD_LIFT, hiddenByChord } from "./floating";
-import { chordMarks, chordSpans, fermataMarks, type Span } from "./markings";
+import { CHORD_LIFT, hiddenByChord, RIT_LIFT } from "./floating";
+import { chordCenter, chordMarks, chordSpans, fermataMarks, type Span } from "./markings";
 import { holdsTick } from "./measureSegments";
 import { NOTATION, textWidth } from "./notationMetrics";
 import type { MeasureBounds, SystemLayout } from "./systemLayout";
 
 /**
- * Directions above the system (ADR 0011): dynamics ("mp"), expression text ("sotto voce") and
- * hairpins, floating over the beat lines. A hairpin that runs on to a later system is drawn
- * in parts, open where it goes on, as ties are.
+ * Directions above the system (ADR 0011): dynamics ("mp"), expression text ("sotto voce"),
+ * hairpins and ritardandos ("rit.", ADR 0086), floating over the beat lines. A mark that spans
+ * notes and runs on to a later system is drawn in parts, open where it goes on, as ties are.
  */
 type Unlifted =
   | { kind: "dynamic"; key: string; x: number; text: string }
   | { kind: "text"; key: string; x: number; text: string }
-  | { kind: "hairpin"; key: string; x1: number; x2: number; shape: "cresc" | "dim"; openStart: boolean; openEnd: boolean };
+  | { kind: "hairpin"; key: string; x1: number; x2: number; shape: "cresc" | "dim"; openStart: boolean; openEnd: boolean }
+  | { kind: "ritardando"; key: string; x1: number; x2: number; openStart: boolean; openEnd: boolean };
 /** `lift`: how far it rides above its baseline to clear a chord it meets (0: it meets none). */
 export type PlacedDirection = Unlifted & { lift: number };
 
@@ -69,35 +70,78 @@ function dynamicAt(music: ScoreMusic, measureId: string, at: number): string | n
   return found?.type === "dynamic" ? found.level : null;
 }
 
-/** A hairpin's parts, one per system it reaches, clear of the dynamics at its ends. */
-function placeHairpin(
-  music: ScoreMusic,
+type Spanning = Extract<Direction, { end: unknown }>;
+
+/** One system's part of a mark that spans notes: from `x1` to `x2`, open where it goes on. */
+type SpanPart = { system: number; x1: number; x2: number; openStart: boolean; openEnd: boolean };
+
+/** A span's parts, one per system it reaches; `x1` and `x2` are where its two ends are drawn. */
+function spanParts(
   systems: readonly SystemLayout[],
-  measureId: string,
-  hairpin: Extract<Direction, { type: "hairpin" }>,
-  out: Unlifted[][],
-) {
-  const from = spotOf(systems, measureId, hairpin.at);
-  const to = spotOf(systems, hairpin.end.measure, hairpin.end.at);
-  if (!from || !to || to.system < from.system) return;
-  const startDynamic = dynamicAt(music, measureId, hairpin.at);
-  const endDynamic = dynamicAt(music, hairpin.end.measure, hairpin.end.at);
-  const x1 = from.x + (startDynamic ? dynamicHalf(startDynamic) : 0);
-  const x2 = to.x - (endDynamic ? dynamicHalf(endDynamic) : 0);
-  const key = keyOf(measureId, hairpin);
-  for (let system = from.system; system <= to.system; system++) {
-    const layout = systems[system];
+  from: Spot,
+  to: Spot,
+  x1: number,
+  x2: number,
+): SpanPart[] {
+  if (to.system < from.system) return [];
+  return systems.slice(from.system, to.system + 1).map((layout, i) => {
+    const system = from.system + i;
     const last = layout.measures.at(-1);
-    out[system].push({
-      kind: "hairpin",
-      key,
-      shape: hairpin.shape,
+    return {
+      system,
       x1: system === from.system ? x1 : layout.left,
       x2: system === to.system ? x2 : (last?.barX ?? layout.width) - NOTATION.measurePad,
       openStart: system !== from.system,
       openEnd: system !== to.system,
-    });
-  }
+    };
+  });
+}
+
+type SpanPlacer<T extends Spanning["type"]> = (
+  music: ScoreMusic,
+  measureId: string,
+  direction: Extract<Spanning, { type: T }>,
+  from: Spot,
+  to: Spot,
+) => { x1: number; x2: number; item: (part: Omit<SpanPart, "system">) => Unlifted };
+
+/** Where each kind of span starts and ends, and what its parts are. */
+const SPAN_PLACERS: { [T in Spanning["type"]]: SpanPlacer<T> } = {
+  // Clear of the dynamics at its ends.
+  hairpin: (music, measureId, hairpin, from, to) => {
+    const startDynamic = dynamicAt(music, measureId, hairpin.at);
+    const endDynamic = dynamicAt(music, hairpin.end.measure, hairpin.end.at);
+    const key = keyOf(measureId, hairpin);
+    return {
+      x1: from.x + (startDynamic ? dynamicHalf(startDynamic) : 0),
+      x2: to.x - (endDynamic ? dynamicHalf(endDynamic) : 0),
+      item: (part) => ({ kind: "hairpin", key, shape: hairpin.shape, ...part }),
+    };
+  },
+  // From the left edge of its first note to the right edge of its last: the last is slowed too.
+  ritardando: (_music, measureId, ritardando, from, to) => {
+    const key = keyOf(measureId, ritardando);
+    return {
+      x1: from.x - NOTATION.slot / 2,
+      x2: to.x + NOTATION.slot / 2,
+      item: (part) => ({ kind: "ritardando", key, ...part }),
+    };
+  },
+};
+
+function placeSpan(
+  music: ScoreMusic,
+  systems: readonly SystemLayout[],
+  measureId: string,
+  direction: Spanning,
+  out: Unlifted[][],
+) {
+  const from = spotOf(systems, measureId, direction.at);
+  const to = spotOf(systems, direction.end.measure, direction.end.at);
+  if (!from || !to) return;
+  const placer = SPAN_PLACERS[direction.type] as SpanPlacer<Spanning["type"]>;
+  const { x1, x2, item } = placer(music, measureId, direction, from, to);
+  for (const { system, ...part } of spanParts(systems, from, to, x1, x2)) out[system].push(item(part));
 }
 
 /** Every system's directions, by system index. */
@@ -105,8 +149,8 @@ export function layoutDirections(music: ScoreMusic, systems: readonly SystemLayo
   const out: Unlifted[][] = systems.map(() => []);
   for (const measure of music.measures)
     for (const direction of measure.directions ?? []) {
-      if (direction.type === "hairpin") {
-        placeHairpin(music, systems, measure.id, direction, out);
+      if (direction.type === "hairpin" || direction.type === "ritardando") {
+        placeSpan(music, systems, measure.id, direction, out);
         continue;
       }
       if (direction.type === "dynamic" && hiddenByChord(measure, direction.at)) continue;
@@ -123,9 +167,19 @@ export function layoutDirections(music: ScoreMusic, systems: readonly SystemLayo
     const chords = onChordLine(music, system);
     return {
       y: directionBaseline(system.headroom),
-      items: out[i].map((item) => ({ ...item, lift: meetsChord(extentOf(item), chords) ? CHORD_LIFT : 0 })),
+      items: out[i].map((item) => ({ ...item, lift: liftOf(item, meetsChord(extentOf(item), chords), system.headroom) })),
     };
   });
+}
+
+/**
+ * How far above the direction baseline an item is drawn. A dynamic's or expression's baseline is
+ * close over the duration lines; "rit." is larger and set on its centre line, so it stands on the
+ * chords' line instead, and above the chord where it meets one.
+ */
+function liftOf(item: Unlifted, overChord: boolean, headroom: number): number {
+  if (item.kind !== "ritardando") return overChord ? CHORD_LIFT : 0;
+  return directionBaseline(headroom) - chordCenter(headroom) + (overChord ? RIT_LIFT : 0);
 }
 
 /** What a direction rides over: the chords and the fermatas, which share their line. */
@@ -136,7 +190,7 @@ const onChordLine = (music: ScoreMusic, system: SystemLayout): Span[] => [
 
 /** Where a direction is drawn along the row. */
 function extentOf(item: Unlifted): Span {
-  if (item.kind === "hairpin") return [item.x1, item.x2];
+  if (item.kind === "hairpin" || item.kind === "ritardando") return [item.x1, item.x2];
   if (item.kind === "text") return [item.x - 2, item.x - 2 + textWidth(item.text, NOTATION.expressionSize) * 1.1 + 4];
   const half = dynamicWidth(item.text as DynamicLevel, NOTATION.dynamicSize) / 2;
   return [item.x - half, item.x + half];
@@ -145,12 +199,15 @@ function extentOf(item: Unlifted): Span {
 const meetsChord = ([left, right]: Span, chords: readonly Span[]): boolean =>
   chords.some(([from, to]) => left < to + DYNAMIC_GAP && from - DYNAMIC_GAP < right);
 
-/** A box around each direction (a hairpin's parts share its key), above the selection overlay's notes. */
+/** A box around each direction (a span's parts share its key), above the selection overlay's notes. */
 export function directionBoxes({ y: baseline, items }: SystemDirections): ElementBox[] {
   const height = NOTATION.dynamicSize + 4;
   return items.map((item) => {
     const y = baseline - item.lift;
     const top = y - NOTATION.dynamicSize;
+    // "rit." is set on its centre line, the others on a baseline.
+    if (item.kind === "ritardando")
+      return { key: item.key, x: item.x1, y: y - NOTATION.ritSize / 2 - 2, width: Math.max(NOTATION.slot, item.x2 - item.x1), height: NOTATION.ritSize + 4 };
     if (item.kind === "hairpin") return { key: item.key, x: item.x1, y: top, width: Math.max(NOTATION.slot, item.x2 - item.x1), height };
     if (item.kind === "dynamic") return { key: item.key, ...dynamicBox(item.text as DynamicLevel, item.x, y, NOTATION.dynamicSize) };
     const width = Math.max(NOTATION.slot, textWidth(item.text, NOTATION.expressionSize) * 1.1 + 4);

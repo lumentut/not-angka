@@ -30,7 +30,7 @@ A score is `{ title?, subtitle?, settings?, measures, parts }`. Every field mark
 | `time`                 | A new time signature from this bar on                                                                        |
 | `key`, `key_at`        | A key change from this bar (`key_at` ticks into it)                                                          |
 | `chords`               | `[{ "root": "C", "quality": "m7", "accidental": "sharp", "bass": {...}, "at": 0 }]`, only `root` is required |
-| `directions`           | Dynamics and hairpins (see below)                                                                            |
+| `directions`           | Dynamics, hairpins and ritardandos (see below)                                                                            |
 | `unisons`              | Parts that share their notes in this bar (see below)                                                         |
 | `text_bar`             | `{ "text": "2 bars instr.", "bars": 2 }`: a bar that holds text instead of notes                             |
 | `label`, `break_after` | A label above the bar (such as `"CODA"`); `"line"` or `"page"` forces a break after it                       |
@@ -130,6 +130,8 @@ the time signature. Digits are always read in the key in force where they start.
 **Dynamics.** In a measure's `directions`, `{"type": "dynamic", "at": 0, "level": "p"}` (`ppp pp p mp mf f ff fff`)
 and `{"type": "hairpin", "at": 480, "shape": "cresc", "end": {"measure": "m3", "at": 0}}` (`cresc` or `dim`) are
 drawn and change how loud the notes play. A score with none plays at `mf`.
+`{"type": "ritardando", "at": 960, "end": {"measure": "m2", "at": 960}}` writes "rit." with a dashed line and slows
+playback to 70% of the tempo at its last note.
 
 ## Custom text and images
 
