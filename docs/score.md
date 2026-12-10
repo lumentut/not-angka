@@ -26,6 +26,7 @@ A score is `{ title?, subtitle?, settings?, measures, parts }`. Every field mark
 | `label`                | A section name drawn over the bar: `"Refr"`, `"Coda"` (bold italic) |
 | `navigation`           | A jump mark at the end of the bar: `"fine"`, `"to_coda"`, `"dc_al_fine"`, `"ds_al_fine"`, `"dc_al_coda"` or `"ds_al_coda"`. D.C. goes back to the start and D.S. to the Segno, then plays to the Fine, or from the "To Coda" to the Coda |
 | `segno`, `coda`        | `true` draws the Segno or Coda sign over the bar: where a D.S. goes back to, and where "To Coda" jumps to |
+| `fermatas`             | Ticks from the bar's start where a held note starts, e.g. `[960]`: the sign is drawn once, above the system on the chords' line, and the longest note starting there plays twice as long |
 | `time`                 | A new time signature from this bar on                                                                        |
 | `key`, `key_at`        | A key change from this bar (`key_at` ticks into it)                                                          |
 | `chords`               | `[{ "root": "C", "quality": "m7", "accidental": "sharp", "bass": {...}, "at": 0 }]`, only `root` is required |

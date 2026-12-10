@@ -30,7 +30,7 @@ export const DOT_CLEARANCE = 3;
 
 /** How far above `system` its dot sits: higher when the score has chords. */
 export const beatDotRise = (system: Pick<PlacedSystem, "markings">): number =>
-  system.markings.chords.length > 0 ? BEAT_DOT_RISE_OVER_CHORDS : BEAT_DOT_RISE;
+  system.markings.chords.length > 0 || system.markings.fermatas.length > 0 ? BEAT_DOT_RISE_OVER_CHORDS : BEAT_DOT_RISE;
 
 /**
  * The least room (page px) above `system` for its beat dot to sit clear: from the bottom of the

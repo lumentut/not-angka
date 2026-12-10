@@ -182,6 +182,11 @@ export type ScoreMeasure = {
    * (or before the bar line at the bar's end). Absent = none.
    */
   breaths?: number[];
+  /**
+   * Fermatas (ADR 0085): ticks from the bar's start where a held note starts, in time order. The
+   * sign stands over every part, and playback holds the longest note starting there twice as long.
+   */
+  fermatas?: number[];
 };
 /**
  * Parts (ids in score order) that sing the lyrics of the last one over ticks `from`..`to` of a bar

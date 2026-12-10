@@ -13,6 +13,7 @@ import { renderDirections } from "./directionRenderer";
 import { isTextBar } from "../model/textBars";
 import { renderDurationLines } from "./durationLineRenderer";
 import { renderBreaths } from "./breathRenderer";
+import { renderFermatas } from "./fermataRenderer";
 import { renderTuplets } from "./tupletRenderer";
 import { renderFrame, renderMarkings } from "./frameRenderer";
 import { renderLyrics } from "./lyricsRenderer";
@@ -60,6 +61,7 @@ const keyBoxes: Layer = (system, _music, profile) => system.measures.flatMap((bo
 const LAYERS: Layer[] = [
   (system, music) => renderFrame(system, system.bracket ?? true, music.parts.filter((p) => p.visible && !p.interlude).length),
   (system) => renderMarkings(system.markings, system.headroom),
+  (system) => renderFermatas(system.markings, system.headroom),
   notes,
   textBars,
   keyBoxes,

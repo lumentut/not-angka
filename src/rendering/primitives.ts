@@ -25,6 +25,8 @@ export type Role =
   | "verse-number"
   /** A breath mark: the comma above the line between two notes. */
   | "breath"
+  /** A fermata: the arch and dot over a held note. */
+  | "fermata"
   /** A parenthesis around a bracketed note or rest: "(0)". */
   | "paren"
   | "chord"

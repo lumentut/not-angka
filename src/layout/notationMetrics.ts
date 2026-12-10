@@ -68,6 +68,9 @@ export const NOTATION = {
    */
   chordSize: 13,
   chordAir: 5,
+  /** A fermata (ADR 0085): half its width and its height. It stands on the chords' line. */
+  fermataHalfWidth: 7.5,
+  fermataHeight: 7.5,
   /** A text bar's text ("2 bars instr."): its size, line height and the air either side of it. */
   textBarSize: 13,
   textBarLine: 16,

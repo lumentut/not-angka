@@ -4,7 +4,7 @@ import { targetKey } from "../cursor/target";
 import type { ElementBox } from "./elementBoxes";
 import { dynamicBox, dynamicWidth, DESCENT_EM } from "../rendering/dynamicGlyphs";
 import { CHORD_LIFT, hiddenByChord } from "./floating";
-import { chordMarks } from "./markings";
+import { chordMarks, chordSpans, fermataMarks, type Span } from "./markings";
 import { holdsTick } from "./measureSegments";
 import { NOTATION, textWidth } from "./notationMetrics";
 import type { MeasureBounds, SystemLayout } from "./systemLayout";
@@ -120,7 +120,7 @@ export function layoutDirections(music: ScoreMusic, systems: readonly SystemLayo
       );
     }
   return systems.map((system, i) => {
-    const chords = chordSpans(music, system);
+    const chords = onChordLine(music, system);
     return {
       y: directionBaseline(system.headroom),
       items: out[i].map((item) => ({ ...item, lift: meetsChord(extentOf(item), chords) ? CHORD_LIFT : 0 })),
@@ -128,14 +128,11 @@ export function layoutDirections(music: ScoreMusic, systems: readonly SystemLayo
   });
 }
 
-type Span = readonly [left: number, right: number];
-
-/** The width each chord's text takes, centred on its column. */
-const chordSpans = (music: ScoreMusic, system: SystemLayout): Span[] =>
-  chordMarks(music, system).map((chord) => {
-    const half = (textWidth(chord.text, NOTATION.chordSize) * 1.1) / 2;
-    return [chord.x - half, chord.x + half];
-  });
+/** What a direction rides over: the chords and the fermatas, which share their line. */
+const onChordLine = (music: ScoreMusic, system: SystemLayout): Span[] => [
+  ...chordSpans(chordMarks(music, system)),
+  ...fermataMarks(music, system).map(({ x }): Span => [x - NOTATION.fermataHalfWidth, x + NOTATION.fermataHalfWidth]),
+];
 
 /** Where a direction is drawn along the row. */
 function extentOf(item: Unlifted): Span {
