@@ -92,7 +92,7 @@ type TextFontDefinition = Pick<FontDefinition, "label" | "text">;
  * Display faces for title-block text (keep ids in sync with the backend `DISPLAY_FONTS`; each is
  * loaded by next/font under its CSS variable: `app/displayFonts.ts`, Basic in `app/lyricsFonts.ts`).
  */
-const DISPLAY_FONTS: Record<DisplayFont, TextFontDefinition> = {
+export const DISPLAY_FONTS: Record<DisplayFont, TextFontDefinition> = {
   quintessential: { label: "Quintessential", text: 'var(--font-display-quintessential), "Quintessential", cursive' },
   alegreya_sans_sc: {
     label: "Alegreya Sans SC",

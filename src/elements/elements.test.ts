@@ -1,3 +1,4 @@
+import { ELEMENT_FONT_LABELS, ELEMENT_FONT_STACKS, ELEMENT_FONTS } from "./fonts";
 import { describe, expect, it } from "vitest";
 
 import { renderScoreToSvg } from "../render";
@@ -68,5 +69,43 @@ describe("rendering", () => {
 
   it("leaves an image out when the host cannot say where it is", () => {
     expect(renderScoreToSvg(score)).not.toContain("<image");
+  });
+});
+
+describe("element fonts", () => {
+  it("offers every font the app uses, as the backend allows them", () => {
+    // The same list as backend/tests/test_images.py.
+    expect([...ELEMENT_FONTS].sort()).toEqual([
+      "alegreya_sans_sc",
+      "arial",
+      "barlow_condensed",
+      "basic",
+      "baskervville",
+      "comic_neue",
+      "courier",
+      "geist_mono",
+      "georgia",
+      "indie_flower",
+      "inter",
+      "jakarta_sans",
+      "libre_baskerville",
+      "pt_sans_narrow",
+      "quintessential",
+      "roboto",
+      "roboto_condensed",
+      "rosario",
+      "saira_condensed",
+      "salsa",
+      "sofia_sans_condensed",
+      "sofia_sans_extra_condensed",
+      "times",
+      "unbounded",
+      "verdana",
+    ]);
+  });
+
+  it("names each once and ends every stack in a generic family", () => {
+    expect(new Set(Object.values(ELEMENT_FONT_LABELS)).size).toBe(ELEMENT_FONTS.length);
+    for (const id of ELEMENT_FONTS) expect(ELEMENT_FONT_STACKS[id]).toMatch(/(sans-serif|serif|monospace|cursive)$/);
   });
 });
