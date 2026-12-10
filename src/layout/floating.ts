@@ -9,7 +9,7 @@ import { NOTATION } from "./notationMetrics";
  * label rides up only over the bars that have something under it. Reaches here are per bar (a
  * bar's chords and directions), a safe upper bound that can be known before the system is laid out.
  */
-type Bar = Pick<ScoreMeasure, "volta" | "directions" | "chords">;
+type Bar = Pick<ScoreMeasure, "volta" | "directions" | "chords" | "fermatas">;
 
 /** The first row's top duration line, below the row's top by this much. */
 const BEAT_LINE = NOTATION.digitY - NOTATION.durationLineOffset;
@@ -22,6 +22,8 @@ export const CHORD_REACH = NOTATION.chordSize + NOTATION.chordAir - BEAT_LINE;
 export const DYNAMIC_REACH = (ASCENT_EM + DESCENT_EM) * NOTATION.dynamicSize + NOTATION.beatLineGap - BEAT_LINE;
 /** How far a direction rides up to clear a chord it meets. */
 export const CHORD_LIFT = CHORD_REACH + BEAT_LINE;
+/** How far a fermata rides up to clear a chord on its beat: from the chords' line to just above the text. */
+export const FERMATA_LIFT = (NOTATION.chordSize + NOTATION.fermataHeight) / 2 + AIR;
 
 const hasChords = (bar: Bar) => (bar.chords ?? []).length > 0;
 /** A chord and a dynamic on the same beat: the chord is drawn, the dynamic is not (it stays in the score). */
@@ -32,12 +34,17 @@ export const hiddenByChord = (bar: Pick<Bar, "chords"> | undefined, at: number):
 const hasDirections = (bar: Bar) =>
   (bar.directions ?? []).some((d) => d.type !== "dynamic" || !hiddenByChord(bar, d.at));
 
+const hasFermatas = (bar: Bar) => (bar.fermatas ?? []).length > 0;
+
 /** How far what is written in a bar reaches above the row (0: nothing). */
-export const barReach = (bar: Bar): number =>
-  Math.max(
-    hasChords(bar) ? CHORD_REACH : 0,
-    hasDirections(bar) ? DYNAMIC_REACH + (hasChords(bar) ? CHORD_LIFT : 0) : 0,
+export const barReach = (bar: Bar): number => {
+  const onChordLine = hasChords(bar) || hasFermatas(bar);
+  return Math.max(
+    onChordLine ? CHORD_REACH : 0,
+    hasChords(bar) && hasFermatas(bar) ? CHORD_REACH + FERMATA_LIFT : 0,
+    hasDirections(bar) ? DYNAMIC_REACH + (onChordLine ? CHORD_LIFT : 0) : 0,
   );
+};
 
 /** How far a volta bracket rides up over its bar: 0 when nothing is written there. */
 export const bracketLiftOfBar = (bar: Bar): number =>

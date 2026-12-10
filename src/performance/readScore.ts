@@ -25,6 +25,7 @@ const markOf = (measure: ScoreMeasure, section: SectionKind | null): MeasureMark
     key: measure.key ?? null,
     keyAt: measure.key_at ?? 0,
     tempo: measure.tempo ?? null,
+    fermatas: measure.fermatas ?? [],
     dynamics: directions.flatMap((d) => (d.type === "dynamic" ? [{ at: d.at, level: d.level }] : [])),
     hairpins: directions.flatMap((d) =>
       d.type === "hairpin" ? [{ at: d.at, shape: d.shape, endMeasure: d.end.measure, endAt: d.end.at }] : [],

@@ -4,7 +4,7 @@ import { chordText } from "../notation/chords";
 import { NAVIGATION_TEXT } from "../notation/navigation";
 import { targetKey } from "../cursor/target";
 import { isInterludeBar, printedBarNumber } from "../model/interludeBars";
-import { bandLiftOf, bracketLiftOfBar, reachOf } from "./floating";
+import { bandLiftOf, bracketLiftOfBar, FERMATA_LIFT, reachOf } from "./floating";
 import { holdsTick } from "./measureSegments";
 import { keyChangeAt } from "../notation/keys";
 import { NOTATION, SECTION_LABEL_SIZE, textWidth } from "./notationMetrics";
@@ -56,6 +56,8 @@ export type TempoMark = { text: string; x: number };
 
 /** A chord symbol, centred on `x` (its column); `key` is its selection key. */
 export type ChordMark = { key: string; text: string; x: number };
+/** A fermata, centred on `x` (its column); `lift` raises it over a chord on the same beat. */
+export type FermataMark = { x: number; lift: number };
 export type SystemMarkings = {
   voltas: Volta[];
   labels: SectionLabel[];
@@ -65,6 +67,7 @@ export type SystemMarkings = {
   keys: KeyChangeMark[];
   tempos: TempoMark[];
   chords: ChordMark[];
+  fermatas: FermataMark[];
   /** How far the section labels, tempo marks and key changes ride up to clear what is written under them. */
   bandLift: number;
   /** How far chords and directions reach above the first row (they float; see `layout/floating.ts`). */
@@ -149,6 +152,7 @@ export function layoutMarkings(
     keys,
     tempos,
     chords: chordMarks(music, system),
+    fermatas: fermataMarks(music, system),
     bandLift: bandLiftOf(bars, labels.length + navigation.length + signs.length + tempos.length + keys.length > 0),
     reach: reachOf(bars),
     measureNumber,
@@ -242,6 +246,33 @@ function keyMarkAt(music: ScoreMusic, system: SystemLayout, index: number): KeyC
  */
 export const chordCenter = (headroom: number): number =>
   headroom + NOTATION.digitY - NOTATION.durationLineOffset - NOTATION.chordAir - NOTATION.chordSize / 2;
+
+/** The width each chord's text takes, centred on its column. */
+export const chordSpans = (chords: readonly ChordMark[]): Span[] =>
+  chords.map((chord) => {
+    const half = (textWidth(chord.text, NOTATION.chordSize) * 1.1) / 2;
+    return [chord.x - half, chord.x + half];
+  });
+
+/** From, to along the system (px). */
+export type Span = readonly [left: number, right: number];
+
+/**
+ * The fermatas of the system's measures (ADR 0085), written once above the first row at the column
+ * of their tick; a tick with no column (the other part of a split bar, past the notes) draws none.
+ */
+export function fermataMarks(music: ScoreMusic, system: SystemLayout): FermataMark[] {
+  const chords = chordSpans(chordMarks(music, system));
+  const half = NOTATION.fermataHalfWidth;
+  return system.measures.flatMap((bounds) =>
+    (music.measures[bounds.measureIndex].fermatas ?? []).filter((tick) => holdsTick(bounds, tick)).flatMap((tick) => {
+      const x = bounds.centers.get(tick);
+      if (x === undefined) return [];
+      const overChord = chords.some(([from, to]) => x - half < to && from < x + half);
+      return [{ x, lift: overChord ? FERMATA_LIFT : 0 }];
+    }),
+  );
+}
 
 /** The chords of the system's measures, each at its column (or the measure's start, if none). */
 export function chordMarks(music: ScoreMusic, system: SystemLayout): ChordMark[] {

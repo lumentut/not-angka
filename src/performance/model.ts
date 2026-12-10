@@ -48,6 +48,8 @@ export type MeasureMark = {
   keyAt: number;
   /** The tempo from this measure on (schema 4); null = the tempo in force. */
   tempo: number | null;
+  /** Ticks into the bar where a held note starts (ADR 0085). */
+  fermatas: number[];
   dynamics: Dynamic[];
   hairpins: Hairpin[];
   /** Chord symbols in time order: written and shown above the music, never sounded. */
