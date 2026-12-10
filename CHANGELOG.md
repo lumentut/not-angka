@@ -1,9 +1,24 @@
 # Changelog
 
-## Unreleased
+## 0.1.4
+
+**Behaviour change (read before upgrading)**
+
+- **A bar labelled "Refr" or "Coda" is now that section**, from its bar to the next section or label, else to the
+  end: it draws and sings one verse without a number, the refrain plays after every verse and the coda once at the
+  end. It needs a verse bar before it, only a last "Coda" counts, and a score with a "To Coda" still plays in its
+  written order. Nothing in the score is changed.
+
+**Added**
+
+- Custom text and images on the pages (`elements` in the score JSON), drawn by the player and the SVG export. Give
+  an `imageHref(assetId)` option where the score has images.
+- Text elements take every font the library names for scores and lyrics, besides Roboto and Inter.
 
 **Fixed**
 
+- Playback skips a closing "(0)" (bracketed notes and rests) on the way into the Coda, so the Coda's short bar
+  takes its place. Earlier verses still play it.
 - The first verse bar after an Intro / Interlude no longer starts with a blank space. A part that is only hidden
   in the verse bars was taken to start a new run there, so room was kept for a name that is never drawn.
 - Nor does a Coda (or any later bar) the Intro / Interlude has nothing written in.
