@@ -7,8 +7,22 @@
  * about its centre, in degrees clockwise. The array order is the stacking order, first = lowest.
  * Keep in sync with the backend's `serializers/page_elements.py`.
  */
+import type { DisplayFont, LyricsFont } from "./types";
+
 export type ElementLayer = "front" | "back";
-export type ElementFont = "arial" | "times" | "georgia" | "roboto" | "inter";
+/** Every font the app uses (names and stacks: `elements/fonts.ts`). */
+export type ElementFont =
+  | "arial"
+  | "times"
+  | "georgia"
+  | "verdana"
+  | "courier"
+  | "roboto"
+  | "inter"
+  | "jakarta_sans"
+  | "geist_mono"
+  | DisplayFont
+  | Exclude<LyricsFont, "times_new_roman">;
 export type ElementAlign = "left" | "center" | "right";
 export type ElementVerticalAlign = "top" | "middle" | "bottom";
 export type PageSize = { width: number; height: number };
