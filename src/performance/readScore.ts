@@ -1,3 +1,4 @@
+import { sectionKinds } from "../model/sections";
 import type { ScoreEvent, ScoreInput, ScoreMeasure, ScorePart, SectionKind } from "../schema/types";
 import type { MeasureMark, PlaybackPart, PlaybackScore, WrittenNote } from "./model";
 
@@ -54,17 +55,14 @@ const partOf = (part: ScorePart, byId: ReadonlyMap<string, ScorePart>, leads: Re
   }),
 });
 
-/** The section kind of every bar (null = a verse bar), from the score's section ranges. */
-function sectionKinds(score: ScoreInput): (SectionKind | null)[] {
-  const ids = score.measures.map((m) => m.id);
-  const kinds: (SectionKind | null)[] = ids.map(() => null);
-  for (const section of score.sections ?? []) {
-    const first = ids.indexOf(section.from);
-    const last = ids.indexOf(section.to);
-    if (first < 0 || last < 0) continue;
-    for (let index = first; index <= last; index += 1) kinds[index] = section.kind;
-  }
-  return kinds;
+/**
+ * The section kind of every bar. With a "To Coda" in the score the Coda is that jump's target, so
+ * only the stored sections count and the written order is kept.
+ */
+function playedKinds(score: ScoreInput): (SectionKind | null)[] {
+  const jumps = score.measures.some((m) => m.navigation === "to_coda");
+  const measures = jumps ? score.measures.map(({ id }) => ({ id })) : score.measures;
+  return sectionKinds({ measures, sections: score.sections });
 }
 
 /** How many verses the verse bars carry: the most any note has lyrics for (at least 1). */
@@ -86,7 +84,7 @@ function verseCount(score: ScoreInput, kinds: readonly (SectionKind | null)[]): 
 export function readScore(score: ScoreInput): PlaybackScore {
   const byId = new Map(score.parts.map((p) => [p.id, p]));
   const leads = unisonLeads(score.measures);
-  const kinds = sectionKinds(score);
+  const kinds = playedKinds(score);
   return {
     key: score.settings.key,
     time: score.settings.time,
