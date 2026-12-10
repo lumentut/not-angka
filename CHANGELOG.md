@@ -1,9 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.1.5
+
+Includes everything listed under 0.1.4, which was not published to npm.
 
 **Added**
 
+- Fermatas (`fermatas` on a measure, in ticks): drawn above the first part on the chords' line, and held twice as
+  long in playback.
+- Ritardando (a `ritardando` direction with an `end`): "rit." and a dashed line, with playback slowing to 70% of
+  the tempo at its last note.
 - D.S. al Fine, D.C. al Coda and D.S. al Coda (`navigation`), and the Segno and Coda signs (`segno`, `coda` on a
   measure): drawn and played.
 
