@@ -53,6 +53,40 @@ describe("Intro / Interlude part", () => {
     expect(xOf(roles(svg, "section-label")[0][0])).toBe(xOf(roles(svg, "part-label")[0][0]));
   });
 
+  it("leaves no room for its name at a verse bar where it is only hidden (Set as, ADR 0080)", () => {
+    // No span: the part plays everywhere and is hidden in the verse bars, as Set as leaves it.
+    const hiddenBar = { hidden_parts: [{ part: "p1", from: 0, to: null }] };
+    const hidden: ScoreJson = {
+      title: "T",
+      measures: [{}, { break_after: "line" }, hiddenBar, hiddenBar],
+      sections: [{ id: "s1", kind: "intro_interlude", from: "m1", to: "m2" }],
+      parts: [
+        { name: "Intro / Interlude", interlude: true, measures: [...notes(2), { events: [] }, { events: [] }] },
+        ...score().parts.slice(1).map(({ span: _span, ...voice }) => voice),
+      ],
+    };
+    const drawn = renderScoreToSvg(hidden, { annotate: true });
+    const xs = (from: string, role: string) => roles(from, role).map((m) => / x="([\d.]+)"/.exec(m[0])![1]);
+    expect(roles(drawn, "section-label").map((m) => m[2])).toEqual(["Intro / Interlude :"]);
+    // The verse system's digits sit where they do when the intro is left out by its span.
+    expect(xs(drawn, "digit")).toEqual(xs(svg, "digit"));
+  });
+
+  it("leaves no room for its name at later bars it has no notes in, even where it is not hidden (a Coda)", () => {
+    const unhidden: ScoreJson = {
+      title: "T",
+      measures: [{}, { break_after: "line" }, {}, {}],
+      sections: [{ id: "s1", kind: "coda", from: "m3", to: "m4" }],
+      parts: [
+        { name: "Intro / Interlude", interlude: true, measures: [...notes(2), { events: [] }, { events: [] }] },
+        ...score().parts.slice(1).map(({ span: _span, ...voice }) => voice),
+      ],
+    };
+    const drawn = renderScoreToSvg(unhidden, { annotate: true });
+    const xs = (from: string) => roles(from, "digit").map((m) => / x="([\d.]+)"/.exec(m[0])![1]);
+    expect(xs(drawn)).toEqual(xs(svg));
+  });
+
   it("is set in the same size and style as other section names (Refr, Coda)", () => {
     const withRefr = renderScoreToSvg({ ...score(), measures: [{}, { break_after: "line" }, { label: "Refr" }, {}] }, { annotate: true });
     const [interlude, refr] = roles(withRefr, "section-label").map((m) => m[0]);

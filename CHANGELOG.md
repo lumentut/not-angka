@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+**Fixed**
+
+- The first verse bar after an Intro / Interlude no longer starts with a blank space. A part that is only hidden
+  in the verse bars was taken to start a new run there, so room was kept for a name that is never drawn.
+- Nor does a Coda (or any later bar) the Intro / Interlude has nothing written in.
+
 ## 0.1.3
 
 **Fixed**
