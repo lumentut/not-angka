@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+**Added**
+
+- D.S. al Fine, D.C. al Coda and D.S. al Coda (`navigation`), and the Segno and Coda signs (`segno`, `coda` on a
+  measure): drawn and played.
+
+**Behaviour change**
+
+- A "To Coda" is ignored after a D.C. al Fine when the score has a Fine to stop at.
+
 ## 0.1.4
 
 **Behaviour change (read before upgrading)**

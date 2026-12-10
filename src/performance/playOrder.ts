@@ -1,22 +1,25 @@
+import { isJump, JUMPS } from "../notation/navigation";
 import type { MeasureMark } from "./model";
 
-type OrderMark = Pick<MeasureMark, "barline" | "repeatStart" | "volta"> & Partial<Pick<MeasureMark, "navigation" | "coda" | "section">>;
+type OrderMark = Pick<MeasureMark, "barline" | "repeatStart" | "volta"> & Partial<Pick<MeasureMark, "navigation" | "segno" | "coda" | "section">>;
 
 /**
  * The order measures are played in, as indexes into `measures`: repeats and 1st/2nd endings
- * unrolled, then any "D.C. al Fine" followed. A `repeat_end` bar line jumps back once to the
- * nearest repeat start before it (or to the start of the score, or to just after the previous
- * repeat that was finished); a measure with an ending number plays only on that pass. Every repeat
- * jumps back at most once, so the order is always finite.
+ * unrolled, then the jump mark followed. A `repeat_end` bar line jumps back once to the nearest
+ * repeat start before it (or to the start of the score, or to just after the previous repeat that
+ * was finished); a measure with an ending number plays only on that pass. Every repeat jumps back
+ * at most once, so the order is always finite.
  *
- * A "D.C. al Fine" (the first one counts) ends the first pass at its bar, after that bar's own
- * repeat: the music goes back to the start and plays to the first bar marked "Fine" (to the D.C.
- * bar itself when there is none). That second pass takes no repeats and plays only the last
- * ending of a repeated passage. A "Fine" does nothing on the first pass.
+ * A jump (D.C. or D.S., al Fine or al Coda; the first one counts) ends the first pass at its bar,
+ * after that bar's own repeat. The music goes back to the start (D.C.) or to the Segno (D.S.; with
+ * no Segno before it there is no jump). That second pass takes no repeats and plays only the last
+ * ending of a repeated passage; it is the only one, so the order stays finite. Al Fine, it plays to
+ * the bar marked "Fine"; al Coda, to the "To Coda" and from there to the Coda. Without the mark it
+ * needs, it plays to the jump's own bar. A "Fine" does nothing on the first pass.
  *
- * A "To Coda" jumps, on the last playing, to the first bar labelled "Coda" after it and plays on
- * from there to the end. With a D.C. the last playing is the second pass (a To Coda after the Fine
- * is never reached then); without one it is the last time the bar is played.
+ * A "To Coda" jumps to the first Coda bar after it (the Coda sign, or the label "Coda") and plays
+ * on to the end: after a jump on the second pass only, without one on the last playing of its bar.
+ * Al Fine it is ignored when the score has a Fine to stop at.
  *
  * Sections (ADR 0080): when bars are in sections, each group (intro, verse, refrain, interlude,
  * coda) is ordered by the rules above on its own bars, and the groups play as: the intro once;
@@ -57,10 +60,21 @@ function sectioned(measures: readonly OrderMark[], verses: number): number[] {
 /** Repeats, endings and jump marks, without sections. */
 function plainOrder(measures: readonly OrderMark[]): number[] {
   const order = unrolled(measures);
-  const dc = measures.findIndex((m) => m.navigation === "dc_al_fine");
-  const lastDc = order.lastIndexOf(dc);
-  if (lastDc < 0) return toCoda(measures, order); // not in a played ending: nothing to jump from
-  return [...order.slice(0, lastDc + 1), ...toCoda(measures, againToFine(measures, dc))];
+  const jump = measures.findIndex((m) => isJump(m.navigation));
+  const mark = measures[jump]?.navigation;
+  const last = order.lastIndexOf(jump);
+  // No jump, or one in an ending that is never played, or a D.S. with no Segno to go back to.
+  if (!isJump(mark) || last < 0) return toCoda(measures, order);
+  const from = JUMPS[mark].from === "start" ? 0 : measures.findIndex((m, i) => m.segno === true && i <= jump);
+  if (from < 0) return toCoda(measures, order);
+  return [...order.slice(0, last + 1), ...secondPass(measures, from, jump, JUMPS[mark].al)];
+}
+
+/** The pass a jump makes, from bar `from`: up to the Fine, or by way of the "To Coda". */
+function secondPass(measures: readonly OrderMark[], from: number, jump: number, al: "fine" | "coda"): number[] {
+  const fine = al === "fine" ? measures.findIndex((m, i) => m.navigation === "fine" && i >= from) : -1;
+  if (fine >= 0) return finalEndingBars(measures, from, fine);
+  return toCoda(measures, finalEndingBars(measures, from, jump));
 }
 
 /** `played` with its last "To Coda" followed: the bars after it are replaced by the Coda's. */
@@ -81,12 +95,6 @@ function finalEndingBars(measures: readonly OrderMark[], first: number, last: nu
     if (volta === null || volta === finalEnding) bars.push(index);
   }
   return bars;
-}
-
-/** The second pass of a D.C.: from the first bar to the Fine, or to the D.C. bar without one. */
-function againToFine(measures: readonly OrderMark[], dc: number): number[] {
-  const fine = measures.findIndex((m) => m.navigation === "fine");
-  return finalEndingBars(measures, 0, fine >= 0 ? fine : dc);
 }
 
 /** Repeats and endings unrolled; jump marks are not looked at here. */

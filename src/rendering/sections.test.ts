@@ -26,6 +26,13 @@ describe("section labels and jump marks", () => {
     expect(roles(svg, "navigation").map((m) => m[2])).toEqual(["Fine", "D.C. al Fine"]);
   });
 
+  it("draws the Segno and Coda signs over their bars", () => {
+    const svg = renderScoreToSvg(score([{ segno: true }, { navigation: "ds_al_coda" }, { coda: true }]), { annotate: true });
+    expect(roles(svg, "navigation").map((m) => m[2])).toEqual(["D.S. al Coda"]);
+    expect(svg).toMatch(/data-role="segno"/);
+    expect(svg).toMatch(/data-role="coda"/);
+  });
+
   it("draws nothing extra for a score without them", () => {
     const svg = renderScoreToSvg(score([{}, {}]), { annotate: true });
     expect(roles(svg, "navigation")).toHaveLength(0);

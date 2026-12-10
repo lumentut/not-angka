@@ -24,7 +24,8 @@ A score is `{ title?, subtitle?, settings?, measures, parts }`. Every field mark
 | `repeat_start`         | `true` starts a repeated section here                                                                        |
 | `volta`                | `1` or `2`: this bar belongs to the first or second ending                                                   |
 | `label`                | A section name drawn over the bar: `"Refr"`, `"Coda"` (bold italic) |
-| `navigation`           | `"fine"` or `"dc_al_fine"`: a jump mark at the end of the bar; "D.C. al Fine" goes back to the start and plays to the Fine |
+| `navigation`           | A jump mark at the end of the bar: `"fine"`, `"to_coda"`, `"dc_al_fine"`, `"ds_al_fine"`, `"dc_al_coda"` or `"ds_al_coda"`. D.C. goes back to the start and D.S. to the Segno, then plays to the Fine, or from the "To Coda" to the Coda |
+| `segno`, `coda`        | `true` draws the Segno or Coda sign over the bar: where a D.S. goes back to, and where "To Coda" jumps to |
 | `time`                 | A new time signature from this bar on                                                                        |
 | `key`, `key_at`        | A key change from this bar (`key_at` ticks into it)                                                          |
 | `chords`               | `[{ "root": "C", "quality": "m7", "accidental": "sharp", "bass": {...}, "at": 0 }]`, only `root` is required |

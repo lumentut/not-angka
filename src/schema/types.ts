@@ -94,11 +94,11 @@ export type ScorePart = {
 export type BarlineType = "single" | "double" | "final" | "repeat_end" | "none";
 export type MeasureBreak = "line" | "page";
 /**
- * A jump mark at the end of a bar: "Fine" ends the piece when it is played again after a
- * "D.C. al Fine", which goes back to the start and plays to the Fine (or to the D.C. bar itself
- * when the score has no Fine). Optional; absent or null = none.
+ * A jump mark at the end of a bar. "Fine" ends the piece and "To Coda" leaves for the Coda on the
+ * way a jump asks for; "D.C." goes back to the start and "D.S." to the Segno, then play on "al
+ * Fine" or "al Coda" (ADR 0028, ADR 0082).
  */
-export type Navigation = "fine" | "dc_al_fine" | "to_coda";
+export type Navigation = "fine" | "to_coda" | "dc_al_fine" | "ds_al_fine" | "dc_al_coda" | "ds_al_coda";
 /** A note name: the letter of a chord's root or bass (absolute, not a scale degree). */
 export type NoteLetter = "C" | "D" | "E" | "F" | "G" | "A" | "B";
 /** A chord's bass note (the "B" of "G/B"). */
@@ -121,8 +121,12 @@ export type ScoreMeasure = {
   volta: number | null;
   /** A section label drawn above the measure ("Intro / Interlude", "Refr", "Coda"). */
   label: string;
-  /** A jump mark drawn at the end of the measure: Fine or D.C. al Fine; absent or null = none. */
+  /** A jump mark drawn at the end of the measure (Fine, To Coda, D.C., D.S.); absent or null = none. */
   navigation?: Navigation | null;
+  /** The Segno sign over the start of the measure: where a D.S. goes back to. */
+  segno?: boolean;
+  /** The Coda sign over the start of the measure: where "To Coda" jumps to. */
+  coda?: boolean;
   break_after: MeasureBreak | null;
   /**
    * Width added to (negative: taken from) the measure by dragging its bar line, in layout px at

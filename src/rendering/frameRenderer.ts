@@ -1,5 +1,6 @@
 import { NOTATION, SECTION_LABEL_SIZE, textWidth } from "../layout/notationMetrics";
 import { chordCenter, KEY_CHANGE_SIZE, KEY_FRAME_PAD, LABEL_SIZE, TEMPO_MARK_SIZE, type KeyChangeMark, type SystemMarkings, type Volta } from "../layout/markings";
+import { renderSign } from "../layout/signs";
 import type { SystemLayout } from "../layout/systemLayout";
 import { barlineEdges } from "../layout/barlineShapes";
 import type { Primitive } from "./primitives";
@@ -252,7 +253,8 @@ export function renderMarkings(markings: SystemMarkings, headroom: number): Prim
         },
       ]
     : [];
-  return [...renderChords(markings, headroom), ...voltas, ...labels, ...navigation, ...tempos, ...keys, ...number];
+  const signs = markings.signs.flatMap((sign) => renderSign(sign, labelY));
+  return [...renderChords(markings, headroom), ...voltas, ...labels, ...navigation, ...signs, ...tempos, ...keys, ...number];
 }
 
 /** The frame around "1 = F" (the text is set on its centre line, `y`). */

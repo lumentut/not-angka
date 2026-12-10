@@ -294,7 +294,7 @@ const hasTuplets = (part: ScorePart, placed: readonly { plan: MeasurePlan }[]): 
 export function headroomOf(music: ScoreMusic, plan: SystemPlan): number {
   const measures = plan.measures.map((m) => music.measures[m.measureIndex]);
   const labelled =
-    measures.some((m) => m.label.trim() !== "" || m.navigation || m.tempo != null) ||
+    measures.some((m) => m.label.trim() !== "" || m.navigation || m.segno || m.coda || m.tempo != null) ||
     plan.measures.some((m) => m.keyMark);
   const bands = Number(measures.some((m) => m.volta !== null)) + Number(labelled);
   // Chords and directions float and keep no room; the bands rise over what is under them.

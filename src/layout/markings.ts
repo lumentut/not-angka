@@ -8,6 +8,7 @@ import { bandLiftOf, bracketLiftOfBar, reachOf } from "./floating";
 import { holdsTick } from "./measureSegments";
 import { keyChangeAt } from "../notation/keys";
 import { NOTATION, SECTION_LABEL_SIZE, textWidth } from "./notationMetrics";
+import { renderSign, SIGN_KINDS, SIGN_WIDTH, type Sign } from "./signs";
 import { beatX, type SystemLayout } from "./systemLayout";
 
 /**
@@ -59,6 +60,8 @@ export type SystemMarkings = {
   voltas: Volta[];
   labels: SectionLabel[];
   navigation: NavigationMark[];
+  /** The Segno and Coda signs over the starts of their bars. */
+  signs: Sign[];
   keys: KeyChangeMark[];
   tempos: TempoMark[];
   chords: ChordMark[];
@@ -87,6 +90,7 @@ export function layoutMarkings(
   const navigation: NavigationMark[] = [];
   const keys = keyChangeMarks(music, system);
   const tempos = tempoMarks(music, system);
+  const signs = signMarks(music, system);
   system.measures.forEach((bounds, i) => {
     const measure = music.measures[bounds.measureIndex];
     // A split bar's label sits where the bar starts, not over its second part.
@@ -141,10 +145,11 @@ export function layoutMarkings(
     voltas,
     labels,
     navigation,
+    signs,
     keys,
     tempos,
     chords: chordMarks(music, system),
-    bandLift: bandLiftOf(bars, labels.length + navigation.length + tempos.length + keys.length > 0),
+    bandLift: bandLiftOf(bars, labels.length + navigation.length + signs.length + tempos.length + keys.length > 0),
     reach: reachOf(bars),
     measureNumber,
   };
@@ -161,6 +166,35 @@ const LABEL_GAP = 8;
 /** Size of the "♩ = 60" text: the same as "1 = F". */
 export const TEMPO_MARK_SIZE = KEY_CHANGE_SIZE;
 
+/** Where what follows a bar's section label may start; the bar's own start without one. */
+function afterLabel(music: ScoreMusic, bounds: SystemLayout["measures"][number]): number {
+  const label = music.measures[bounds.measureIndex].label.trim();
+  return label ? bounds.x + textWidth(`${label} :`, SECTION_LABEL_SIZE) * 1.1 + LABEL_GAP : bounds.x;
+}
+
+/**
+ * The Segno and Coda signs over the start of their bars, after the label, key change and tempo
+ * mark there. A split bar's second part has none.
+ */
+function signMarks(music: ScoreMusic, system: SystemLayout): Sign[] {
+  return system.measures.flatMap((bounds, index) => {
+    const measure = music.measures[bounds.measureIndex];
+    const kinds = bounds.from === 0 ? SIGN_KINDS.filter((kind) => measure[kind]) : [];
+    if (!kinds.length) return [];
+    const key = keyMarkAt(music, system, index);
+    const tempo = measure.tempo == null ? 0 : tempoX(music, system, index) + textWidth(`♩ = ${measure.tempo}`, TEMPO_MARK_SIZE) * 1.08 + LABEL_GAP;
+    const start = Math.max(afterLabel(music, bounds) + 2, keyEnd(key), tempo);
+    return kinds.map((kind, i) => ({ kind, x: start + i * (SIGN_WIDTH + LABEL_GAP) }));
+  });
+}
+
+/** Where what follows a key change's frame may start; 0 without one. */
+const keyEnd = (key: KeyChangeMark | null): number => (key ? key.x + key.width + KEY_FRAME_PAD.x * 2 + LABEL_GAP : 0);
+
+/** Where the tempo mark of the system's `index`th measure piece starts. */
+const tempoX = (music: ScoreMusic, system: SystemLayout, index: number): number =>
+  Math.max(afterLabel(music, system.measures[index]), keyEnd(keyMarkAt(music, system, index)));
+
 /**
  * "♩ = 60" over every bar that names a tempo, at the start of the bar, after its label and after
  * a key change's frame on the same bar. A split bar's second part has none.
@@ -169,11 +203,7 @@ function tempoMarks(music: ScoreMusic, system: SystemLayout): TempoMark[] {
   return system.measures.flatMap((bounds, index) => {
     const tempo = music.measures[bounds.measureIndex].tempo;
     if (tempo == null || bounds.from !== 0) return [];
-    const label = music.measures[bounds.measureIndex].label.trim();
-    const afterLabel = label ? bounds.x + textWidth(`${label} :`, SECTION_LABEL_SIZE) * 1.1 + LABEL_GAP : bounds.x;
-    const key = keyMarkAt(music, system, index);
-    const afterKey = key ? key.x + key.width + KEY_FRAME_PAD.x * 2 + LABEL_GAP : 0;
-    return [{ text: `♩ = ${tempo}`, x: Math.max(afterLabel, afterKey) }];
+    return [{ text: `♩ = ${tempo}`, x: tempoX(music, system, index) }];
   });
 }
 
@@ -195,7 +225,7 @@ function keyMarkAt(music: ScoreMusic, system: SystemLayout, index: number): KeyC
   const opensSystem = index === 0 && keyChangeAt(music.measures[bounds.measureIndex]) === bounds.from;
   // The frame's left edge lines up with the bracket's.
   const start = opensSystem ? NOTATION.bracketX + KEY_FRAME_PAD.x : mark.x;
-  const x = label ? Math.max(start, bounds.x + textWidth(`${label} :`, SECTION_LABEL_SIZE) * 1.1 + LABEL_GAP) : start;
+  const x = label ? Math.max(start, afterLabel(music, bounds)) : start;
   const text = `1 = ${mark.key}`;
   // Bold runs a little wider than the plain measure.
   return { text, x, width: textWidth(text, KEY_CHANGE_SIZE) * 1.08, atBracket: opensSystem && !label };
