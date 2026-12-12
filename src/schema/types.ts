@@ -276,6 +276,8 @@ export type PageLayout = {
   lyric_size: number;
   /** Space between systems (lines of bars), in px at the base note size: it scales with `note_size`. */
   system_spacing: number;
+  /** Space between the parts of a system, in px at the base note size: it scales with `note_size`. */
+  part_spacing: number;
   /** Whether the bracket joining a system's parts is drawn at its left. */
   system_bracket: boolean;
   /**

@@ -56,7 +56,7 @@ export const NOTATION = {
   lyricPad: 4,
   labelSize: 11,
   rowGap: 6,
-  /** Space between every two parts, with or without lyrics. */
+  /** Space between every two parts, with or without lyrics, unless the page setup sets it. */
   partGap: 1,
   barHalfHeight: 11,
 

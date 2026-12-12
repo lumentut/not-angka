@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+**Added**
+
+- `part_spacing` in a score's page layout (0 to 40 px at the base note size, default 1, the gap used until now): the
+  space between the parts of a system.
+
+**Docs**
+
+- The score reference lists the whole page layout (fonts, `system_bracket`, `low_voices_octave_up`, `title_gap` and
+  the header fields), slurs, `visible` and `bracketed`.
+
 ## 0.1.5
 
 Includes everything listed under 0.1.4, which was not published to npm.

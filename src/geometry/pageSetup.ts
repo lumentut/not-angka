@@ -22,6 +22,9 @@ export const SIZE_LIMITS = {
 /** Space between systems the page setup allows: keep in sync with the backend (`SYSTEM_SPACING`). */
 export const SYSTEM_SPACING_LIMITS = { min: 0, max: 120 } as const;
 
+/** Space between the parts of a system: keep in sync with the backend (`PART_SPACING`). */
+export const PART_SPACING_LIMITS = { min: 0, max: 40 } as const;
+
 /** Space between the title block and the first system: keep in sync with the backend (`TITLE_GAP`). */
 export const TITLE_GAP_LIMITS = { min: 0, max: 120 } as const;
 
@@ -38,6 +41,7 @@ export const DEFAULT_PAGE_LAYOUT: PageLayout = {
   note_size: 15,
   lyric_size: 18,
   system_spacing: 18, // the gap used before it could be changed
+  part_spacing: 1, // the gap used before it could be changed
   system_bracket: true, // always drawn before it could be hidden
   low_voices_octave_up: true,
   margins: { top: 18, right: 20, bottom: 18, left: 20 },

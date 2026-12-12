@@ -355,6 +355,8 @@ export function layoutSystem(
   lyricLineHeight: number,
   /** Room above the first row; at least what this system's brackets and labels need. */
   headroom: number = headroomOf(music, plan),
+  /** Space between every two parts, in px at the base note size. */
+  partSpacing: number = NOTATION.partGap,
 ): SystemLayout {
   // An Intro / Interlude's name opens the system at the part labels' edge (where "S." starts), so
   // its first bar starts that much further left, and the line has that much more room.
@@ -399,7 +401,7 @@ export function layoutSystem(
     const lyricLines = lyricLinesOf(music, partIndex, plan);
     // Parts keep a small gap; under lyrics a larger one keeps the next part's duration lines
     // off them. Without lyrics the parts sit close, as in the reference score.
-    const gap = NOTATION.partGap + (lyricLines > 0 ? NOTATION.rowGap : 0);
+    const gap = partSpacing + (lyricLines > 0 ? NOTATION.rowGap : 0);
     // A row with a tuplet takes a little more room above, for its mark over the duration lines.
     y += hasTuplets(part, placed) ? NOTATION.tupletRoom : 0;
     const height = NOTATION.noteRowHeight + lyricLines * lyricLineHeight + gap;
