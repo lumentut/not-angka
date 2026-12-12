@@ -3,11 +3,11 @@ import type { Accidental } from "../schema/types";
 /**
  * How a numbered-notation tradition draws musical meaning (root CLAUDE.md §5.5). The score keeps
  * only meaning; layout and renderers read every convention from a profile, never from
- * `if (notAngka)` branches. Only Not Angka exists today; Jianpu becomes a second object.
+ * `if (notAngka)` branches. Only Not Angka exists today; another tradition becomes a second object.
  */
 /**
  * How an accidental is written: a stroke through the digit (Not Angka: `/` raises, `\` lowers)
- * or a glyph before it (Jianpu style: ♯, ♭). A new way is a new kind with its own renderer.
+ * or a glyph before it (♯, ♭). A new way is a new kind with its own renderer.
  */
 export type AccidentalMark =
   | { kind: "stroke"; direction: "rising" | "falling" }

@@ -3,7 +3,7 @@ import { defineConfig } from "vitepress";
 // Served at https://<user>.github.io/not-angka/: the base must match the repository name.
 export default defineConfig({
   title: "not-angka",
-  description: "Render numbered music notation (Not Angka, Jianpu) from JSON and play it in the browser.",
+  description: "Render numbered music notation (Not Angka) from JSON and play it in the browser.",
   base: "/not-angka/",
   cleanUrls: true,
   lastUpdated: true,

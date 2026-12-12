@@ -1,5 +1,5 @@
 /**
- * @nodelyra/not-angka: render numbered music notation (Not Angka, Jianpu) from JSON, and play it.
+ * @nodelyra/not-angka: render numbered music notation (Not Angka) from JSON, and play it.
  *
  *     import { createScorePlayer } from "@nodelyra/not-angka";
  *     createScorePlayer(document.getElementById("score")!, scoreJson);
