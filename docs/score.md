@@ -14,7 +14,7 @@ A score is `{ title?, subtitle?, settings?, measures, parts }`. Every field mark
 | `tempo_marking` | Text shown with the tempo, such as `"Allegro"`                                                                                                                                    | none                     |
 | `pickup`        | Ticks the first bar holds when the song starts before beat one                                                                                                                    | `0`                      |
 | `paper`         | `"a4"`, `"letter"`, `"f4"` or `"legal"`                                                                                                                                           | `"a4"`                   |
-| `page`          | Layout: `orientation`, `note_size`, `lyric_size`, `system_spacing`, `margins`, `header` (`title_block`, `title_align`, `info`, `credits`), `footer`. Any part of it may be given. | A4 portrait, 15 px notes |
+| `page`          | Layout: see **Page layout** below. Any part of it may be given. | A4 portrait, 15 px notes |
 
 **`measures[]`** (one per bar; every field optional)
 
@@ -45,6 +45,8 @@ A score is `{ title?, subtitle?, settings?, measures, parts }`. Every field mark
 | `color`                | Playing-note color: `orchid`, `periwinkle`, `sky`, `ivory`, `sage`  | light blue      |
 | `span`                 | `{ "from": "m21", "to": "m24" }`: a part that only plays those bars | the whole song  |
 | `interlude`            | `true`: the score's Intro / Interlude, one row with its name written in line before its notes, outside the bracket and never in unison with another part | `false`         |
+| `slurs`                | `[{ "id": "s1", "start": "<event id>", "end": "<event id>" }]`: a slur arc from the first note to the last, in this part (see below) | none            |
+| `visible`              | `false` hides the part's row (it still plays)                       | `true`          |
 | `id`                   | Needed only when something refers to the part (`unisons`)           | `p1`, `p2`, ... |
 
 **events** (a note or a rest)
@@ -60,7 +62,45 @@ A score is `{ title?, subtitle?, settings?, measures, parts }`. Every field mark
 | `lyrics`     | Syllables, one per verse: text, or `{ "text", "hyphen", "extender" }`                               | none         |
 | `tuplet`     | `{ "id": "t1", "of": 3, "in": 2 }` on each note of a triplet (use `160` for an eighth-note triplet) | none         |
 | `beam`       | `"break"` or `"join"`: override how duration lines group                                            | automatic    |
-| `id`         | Needed only to refer to the note                                                                    | made for you |
+| `bracketed`  | `true` writes the note or rest in parentheses, "(0)": the notes a Coda replaces; playback skips them on the way into the Coda | `false`      |
+| `id`         | Needed only to refer to the note (a slur's `start` and `end`)                                       | made for you |
+
+## Page layout
+
+`settings.page` decides how the pages look. Every field is optional; a missing one takes its default, and the
+the ranges below are the ones the Nodelyra editor and its server accept (the player itself does not check them). Sizes are px on the page; spaces are px at the base
+note size (15 px), so they grow and shrink with `note_size`.
+
+| field                  | meaning                                                                                                          | default                        |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `orientation`          | `"portrait"` or `"landscape"`                                                                                    | `"portrait"`                   |
+| `note_size`            | Digit size, 10 to 28. The whole notation (lines, dots, bar lines, spacing) scales with it                        | `15`                           |
+| `lyric_size`           | Lyric size, 8 to 32, independent of `note_size`                                                                  | `18`                           |
+| `system_spacing`       | Space between systems (lines of bars), 0 to 120                                                                  | `18`                           |
+| `part_spacing`         | Space between the parts of a system, 0 to 40 (lyric lines add their own room below a part)                      | `1`                            |
+| `system_bracket`       | `false` hides the bracket joining a system's parts at its left                                                   | `true`                         |
+| `low_voices_octave_up` | Draws tenor, countertenor, baritone and bass one octave higher than their notes, as scores for the F clef are written. Only the drawing changes, never the notes or the sound | `true`                         |
+| `margins`              | `{ top, right, bottom, left }` in mm, 0 to 50                                                                    | `18, 20, 18, 20`               |
+| `font`                 | The score's font: `default`, `arial`, `times`, `georgia`, `verdana` or `courier`                                  | `"default"`                    |
+| `title_font`, `subtitle_font`, `info_font`, `credits_font` | `"inherit"` (the score font), a score font, or a display face: `quintessential`, `alegreya_sans_sc`, `libre_baskerville`, `basic` | `"inherit"`                    |
+| `notes_font`           | The digits' font: `"inherit"` or a score font                                                                    | `"inherit"`                    |
+| `lyrics_font`          | `sofia_sans_extra_condensed`, `sofia_sans_condensed`, `roboto_condensed`, `saira_condensed`, `barlow_condensed`, `indie_flower`, `comic_neue`, `pt_sans_narrow`, `unbounded`, `salsa`, `rosario`, `basic`, `baskervville` or `times_new_roman` | `"sofia_sans_extra_condensed"` |
+| `header`               | The title block and the info lines, below                                                                         |                                |
+| `footer`               | `{ left, center, right }` text; may use `{page}`, `{pages}` and `{title}`                                          | `{page} / {pages}` in the center |
+
+**`header`**
+
+| field                              | meaning                                                                  | default                              |
+| ---------------------------------- | ------------------------------------------------------------------------ | ------------------------------------ |
+| `title_block`                      | `false` hides the title, subtitle, info and credits                       | `true`                               |
+| `title_align`                      | `"left"`, `"center"` or `"right"`                                         | `"left"`                             |
+| `title_italic`, `subtitle_italic`  | Italic title or subtitle                                                  | `false`                              |
+| `title_size`, `subtitle_size`      | Sizes in px: 12 to 48 and 8 to 32                                         | `21`, `12`                           |
+| `title_gap`                        | Space between the title block and the first system, 0 to 120 (page 1)    | `28`                                 |
+| `info`                             | Left-hand lines under the title, up to 5; may use `{key}`, `{time}`, `{tempo}` | `["do = {key} · {time} · ♩ = {tempo}"]` |
+| `credits`                          | Right-hand lines `[{ "label": "Lyrics", "value": "A. Name" }]`, up to 8; an empty label shows the value alone | none                                 |
+| `credits_align`, `credits_italic`  | How the credit lines align (`"left"`, `"center"`, `"right"`), and italic  | `"right"`, `true`                    |
+| `left`, `center`, `right`          | The page header's text, same placeholders as the footer                   | empty                                |
 
 ## More of the notation
 
@@ -110,6 +150,24 @@ row ("SA").
 
 ```json
 "measures": [{"unisons": [{"parts": ["s", "a"], "from": 0, "to": null}]}, {}]
+```
+
+**Ties and slurs.** `"tie": true` on a note ties it to the next note of the same pitch. A slur joins a phrase of
+notes in one part: list it in that part's `slurs` with the ids of its first and last note (give those notes an
+`id`). It is drawn as an arc under the digits and, unlike a tie, does not change how the notes sound.
+
+```json
+{
+  "name": "Soprano",
+  "slurs": [{ "id": "s1", "start": "n1", "end": "n3" }],
+  "measures": [
+    { "events": [
+      { "id": "n1", "type": "note", "degree": 1, "duration": 480 },
+      { "id": "n2", "type": "note", "degree": 2, "duration": 480 },
+      { "id": "n3", "type": "note", "degree": 3, "duration": 960 }
+    ] }
+  ]
+}
 ```
 
 **Repeats and endings.**

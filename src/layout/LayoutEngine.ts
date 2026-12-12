@@ -52,7 +52,10 @@ export type Page = { systems: PlacedSystem[] };
  * What the layout needs: the music, the score's time signature, pickup (ticks; 0 = none) and key
  * (the "1 =" the score starts in; C when left out), and how lyrics are set.
  */
-export type LayoutInput = { music: ScoreMusic; time: string; pickup?: number; lyrics?: LyricStyle; key?: string };
+export type LayoutInput = { music: ScoreMusic; time: string; pickup?: number; lyrics?: LyricStyle; key?: string;
+  /** Space between parts in px at the base note size (`PageLayout.part_spacing`). */
+  partSpacing?: number;
+};
 
 /**
  * Room on a page that is not for notation: page 1 holds the page heading (title, info and
@@ -75,7 +78,7 @@ const partsWithMusic = (music: ScoreMusic): Set<number> =>
 
 /** Systems of the score at a given width, before they are put on pages (PRD FR-064). */
 export function layoutSystems(
-  { music, time, pickup = 0, lyrics: style = DEFAULT_LYRICS, key = "C" }: LayoutInput,
+  { music, time, pickup = 0, lyrics: style = DEFAULT_LYRICS, key = "C", partSpacing }: LayoutInput,
   width: number,
 ): { systems: (Omit<PlacedSystem, "y" | "scale">)[]; plans: SystemPlan[] } {
   const frames = framesOf(music, time, pickup);
@@ -92,7 +95,7 @@ export function layoutSystems(
   const headroom =
     Math.max(0, ...plans.map((plan) => headroomOf(music, plan)));
   const layouts = plans.map((plan) =>
-    layoutSystem(music, plan, width, sounding, left, style.lineHeight, headroom),
+    layoutSystem(music, plan, width, sounding, left, style.lineHeight, headroom, partSpacing),
   );
   const arcs = layoutArcs(music, layouts);
   const directions = layoutDirections(music, layouts);
@@ -136,7 +139,7 @@ export function paginate(
   const lyrics =
     input.lyrics ??
     lyricStyle(setup.lyric_size / scale, LYRICS_FONTS[setup.lyrics_font].widthScale);
-  const { systems, plans } = layoutSystems({ ...input, lyrics }, m.contentWidth / scale);
+  const { systems, plans } = layoutSystems({ ...input, lyrics, partSpacing: setup.part_spacing }, m.contentWidth / scale);
   const pages: Page[] = [{ systems: [] }];
   let y = 0;
   const available = () => m.contentHeight - reservedHeight(setup, pages.length === 1, lines);
