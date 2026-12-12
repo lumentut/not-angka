@@ -96,10 +96,13 @@ function pageOf(page: SettingsJson["page"]): PageLayout {
 function settingsOf(settings: SettingsJson = {}): ScoreSettings {
   const key = settings.key ?? "C";
   if (!(key in KEY_PITCH_CLASS)) fail("settings.key", `"${key}" is not a key (${Object.keys(KEY_PITCH_CLASS).join(", ")})`);
+  const keyMode = settings.key_mode ?? "major";
+  if (keyMode !== "major" && keyMode !== "minor") fail("settings.key_mode", `"${keyMode}" is not "major" or "minor"`);
   const time = settings.time ?? "4/4";
   if (!isValidTime(time)) fail("settings.time", `"${time}" is not a time signature such as "4/4" or "6/8"`);
   return {
     key,
+    ...(keyMode === "minor" ? { key_mode: keyMode } : {}),
     time,
     tempo: settings.tempo ?? 96,
     tempo_marking: settings.tempo_marking ?? "",

@@ -16,7 +16,7 @@ export function loadScore(json: ScoreJson): LoadedScore {
   const view = scoreViewOf(score);
   const { music, setup, meta } = view;
   const pages = paginate(
-    { music, time: meta.time, pickup: meta.pickup, key: meta.key },
+    { music, time: meta.time, pickup: meta.pickup, key: meta.key, keyMode: meta.keyMode },
     setup,
     { titleLines: textLineCount(meta.title), subtitleLines: textLineCount(meta.subtitle), minSpacing: beatDotGap },
   );

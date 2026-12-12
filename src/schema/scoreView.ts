@@ -23,6 +23,7 @@ export function scoreViewOf(score: ScoreInput): ScoreView {
       title: score.title.trim() || "Untitled score",
       subtitle: score.subtitle.trim(),
       key: settings.key,
+      ...(settings.key_mode === "minor" ? { keyMode: settings.key_mode } : {}),
       time: settings.time,
       pickup: settings.pickup ?? 0,
       tempo: clampTempo(settings.tempo),

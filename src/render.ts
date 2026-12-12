@@ -24,6 +24,7 @@ export { DEFAULT_PAGE_LAYOUT } from "./geometry/pageSetup";
 export type { PageSetup } from "./geometry/pageSetup";
 export { pageMetrics } from "./geometry/metrics";
 export { formatTempo } from "./text/headerFooter";
+export { keyName, keyOfLa, laOf, type KeyMode } from "./notation/keys";
 
 // What a host draws over the page while its own player plays (a playhead, the notes and chord playing,
 // the beat dot): which marks to draw, where, and the styles that make the playing notes stand out. They

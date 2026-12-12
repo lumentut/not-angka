@@ -125,6 +125,7 @@ function pageBody(input: SvgExportInput, index: number, context: Context, style:
     pages: pages.length,
     title: singleLine(meta.title),
     key: meta.key,
+    keyMode: meta.keyMode,
     time: meta.time,
     tempo: formatTempo(meta.tempo, meta.tempoMarking),
   };

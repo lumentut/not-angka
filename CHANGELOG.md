@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+**Added**
+
+- `settings.key_mode: "minor"`: the score is named by its "la" ("la = A" for "do = C"), in the info line and at key
+  changes ("6 = A"). Digits and pitches are unchanged. `keyName`, `laOf` and `keyOfLa` are exported.
+
 ## 0.1.6
 
 **Added**

@@ -230,7 +230,7 @@ function keyMarkAt(music: ScoreMusic, system: SystemLayout, index: number): KeyC
   // The frame's left edge lines up with the bracket's.
   const start = opensSystem ? NOTATION.bracketX + KEY_FRAME_PAD.x : mark.x;
   const x = label ? Math.max(start, afterLabel(music, bounds)) : start;
-  const text = `1 = ${mark.key}`;
+  const { text } = mark;
   // Bold runs a little wider than the plain measure.
   return { text, x, width: textWidth(text, KEY_CHANGE_SIZE) * 1.08, atBracket: opensSystem && !label };
 }

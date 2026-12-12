@@ -8,6 +8,30 @@ import { fromMidi, KEY_PITCH_CLASS, toMidi, type Spelling } from "./pitch";
  * Digits are always read in the key in force where they start.
  */
 
+/**
+ * How a key signature is named: by its "do" (major) or by its "la" (minor, the relative minor).
+ * Only the name changes: digits and pitches are read from the "do" either way.
+ */
+export type KeyMode = "major" | "minor";
+
+/** The "la" of each "do". */
+const LA_OF: Record<string, string> = {
+  C: "A", "C#": "A#", D: "B", Eb: "C", E: "C#", F: "D", "F#": "D#", G: "E", Ab: "F", A: "F#", Bb: "G", B: "G#",
+};
+
+export const laOf = (key: string): string => LA_OF[key] ?? key;
+
+/** The key ("do") whose "la" is `la`, or null. */
+export const keyOfLa = (la: string): string | null => Object.keys(LA_OF).find((key) => LA_OF[key] === la) ?? null;
+
+/** The key as the title block and the status line name it: "do = C" or "la = A". */
+export const keyName = (key: string, mode?: KeyMode): string =>
+  mode === "minor" ? `la = ${laOf(key)}` : `do = ${key}`;
+
+/** The key as a change above the music writes it: "1 = C" or "6 = A". */
+export const keyMarkText = (key: string, mode?: KeyMode): string =>
+  mode === "minor" ? `6 = ${laOf(key)}` : `1 = ${key}`;
+
 /** What the key rules read of a measure. */
 type KeyedMeasure = { key?: string | null; key_at?: number };
 
