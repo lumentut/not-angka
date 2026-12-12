@@ -1,5 +1,5 @@
 /**
- * @nodelyra/not-angka/render: draw numbered music notation (Not Angka, Jianpu) from JSON, with no
+ * @nodelyra/not-angka/render: draw numbered music notation (Not Angka) from JSON, with no
  * sound. It never reaches the playback engine, the performance compiler, Web Audio or the player
  * controls (`entryPoints.test.ts` proves it), so a page that only shows scores, or draws them on a
  * server, loads none of that.
