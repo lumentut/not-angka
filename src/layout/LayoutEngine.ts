@@ -16,6 +16,7 @@ import { elementBoxes, type ElementBox } from "./elementBoxes";
 import { layoutLyrics, type SystemLyrics } from "./lyricsLayout";
 import { layoutMarkings, type SystemMarkings } from "./markings";
 import { keyMarksOf } from "./keyMarks";
+import type { KeyMode } from "../notation/keys";
 import { planMeasure } from "./measurePlan";
 import { LYRICS_FONTS, DEFAULT_LYRICS_FONT } from "../text/fonts";
 import { DEFAULT_LYRIC_SIZE, lyricStyle, NOTATION, type LyricStyle } from "./notationMetrics";
@@ -53,6 +54,8 @@ export type Page = { systems: PlacedSystem[] };
  * (the "1 =" the score starts in; C when left out), and how lyrics are set.
  */
 export type LayoutInput = { music: ScoreMusic; time: string; pickup?: number; lyrics?: LyricStyle; key?: string;
+  /** "minor": key changes are written by their "la". */
+  keyMode?: KeyMode;
   /** Space between parts in px at the base note size (`PageLayout.part_spacing`). */
   partSpacing?: number;
 };
@@ -78,11 +81,11 @@ const partsWithMusic = (music: ScoreMusic): Set<number> =>
 
 /** Systems of the score at a given width, before they are put on pages (PRD FR-064). */
 export function layoutSystems(
-  { music, time, pickup = 0, lyrics: style = DEFAULT_LYRICS, key = "C", partSpacing }: LayoutInput,
+  { music, time, pickup = 0, lyrics: style = DEFAULT_LYRICS, key = "C", keyMode, partSpacing }: LayoutInput,
   width: number,
 ): { systems: (Omit<PlacedSystem, "y" | "scale">)[]; plans: SystemPlan[] } {
   const frames = framesOf(music, time, pickup);
-  const keyMarks = keyMarksOf(music, key);
+  const keyMarks = keyMarksOf(music, key, keyMode);
   const left = musicLeft(music);
   const plans = breakSystems(
     music.measures.map((_, i) => planMeasure(music, i, frames[i], style.width, keyMarks[i])),

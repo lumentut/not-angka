@@ -100,7 +100,7 @@ export const beatX = (bounds: Pick<MeasureBounds, "centers" | "frame" | "x">, at
  * A key change on the system: the new key, where its "1 =" starts, and its box ("5 → 3" per
  * part; left edge and width), if drawn.
  */
-export type PlacedKeyMark = { key: string; x: number; box: KeyBox | null };
+export type PlacedKeyMark = { key: string; text: string; x: number; box: KeyBox | null };
 
 /** A key change box: its left edge and width, and each part's pivot ("5 → 3") by part index. */
 export type KeyBox = { x: number; width: number; pivots: (Pivot | null)[] };
@@ -113,12 +113,12 @@ export type KeyBox = { x: number; width: number; pivots: (Pivot | null)[] };
  */
 function placeKeyMark(music: ScoreMusic, m: MeasurePlan, x: number, centers: ReadonlyMap<number, number>): PlacedKeyMark | null {
   if (!m.keyMark) return null;
-  const { key, pivots, at, boxAbove } = m.keyMark;
-  if (at !== m.from) return { key, x: (centers.get(at) ?? x) - NOTATION.slot / 2, box: null };
-  if (boxAbove && at > 0) return { key, x, box: null };
+  const { key, text, pivots, at, boxAbove } = m.keyMark;
+  if (at !== m.from) return { key, text, x: (centers.get(at) ?? x) - NOTATION.slot / 2, box: null };
+  if (boxAbove && at > 0) return { key, text, x, box: null };
   const sign = m.from === 0 && music.measures[m.measureIndex].repeat_start ? NOTATION.repeatStartWidth : 0;
   const box = pivots && { x: x + sign + NOTATION.measurePad / 2, width: NOTATION.pivotWidth, pivots };
-  return { key, x: box?.x ?? x, box };
+  return { key, text, x: box?.x ?? x, box };
 }
 
 /** The box at the end of a part of a bar whose next part opens with the change (`boxAbove`), in its tail. */

@@ -81,7 +81,7 @@ function layOut(json: ScoreJson, width: number, { header = false, size }: Excerp
   const setup = { ...plain.setup, ...sizesOf(json, size) };
   const lines = { titleLines: textLineCount(plain.meta.title), subtitleLines: textLineCount(plain.meta.subtitle) };
   const { music, meta } = plain;
-  const input = { music, time: meta.time, pickup: meta.pickup, key: meta.key };
+  const input = { music, time: meta.time, pickup: meta.pickup, key: meta.key, keyMode: meta.keyMode };
 
   const pages = paginate(input, excerptSetup(setup, width, TALL_SHEET_PX, EXCERPT_PADDING, header), { ...lines, minSpacing: beatDotGap });
   const { fitted, padding } = withDotRoom(setup, dotRoom(pages[0]), header);

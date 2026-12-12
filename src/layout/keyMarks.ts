@@ -1,6 +1,6 @@
 import type { ScoreMusic } from "../schema/types";
 
-import { keyChanges, keyReader, respell } from "../notation/keys";
+import { keyChanges, keyMarkText, keyReader, respell, type KeyMode } from "../notation/keys";
 import type { Spelling } from "../notation/pitch";
 import { withOnsets } from "../model/unisons";
 
@@ -13,6 +13,8 @@ import { withOnsets } from "../model/unisons";
 export type Pivot = { from: Spelling; to: Spelling };
 export type KeyMark = {
   key: string;
+  /** What is written above it: "1 = F", or "6 = D" in a minor score. */
+  text: string;
   /** Where the change takes over: ticks from the bar's start (0 = the whole bar). */
   at: number;
   /** By part index: null for a part with no note before the change. Null when the box is hidden. */
@@ -37,17 +39,18 @@ function lastNoteBefore(music: ScoreMusic, partIndex: number, index: number, at:
 }
 
 /** The key mark at every measure: null where the key does not change. */
-export function keyMarksOf(music: ScoreMusic, scoreKey: string): (KeyMark | null)[] {
+export function keyMarksOf(music: ScoreMusic, scoreKey: string, keyMode?: KeyMode): (KeyMark | null)[] {
   const keyAt = keyReader(music.measures, scoreKey);
   return keyChanges(music.measures, scoreKey).map((change, index) => {
     if (!change) return null;
     const { to, at } = change;
+    const text = keyMarkText(to, keyMode);
     const boxAbove = at > 0 && music.measures[index].key_pivot_above === true;
-    if (music.measures[index].key_pivot === false) return { key: to, at, pivots: null, boxAbove };
+    if (music.measures[index].key_pivot === false) return { key: to, text, at, pivots: null, boxAbove };
     const pivots = music.parts.map((part, partIndex) => {
       const last = part.visible ? lastNoteBefore(music, partIndex, index, at, keyAt) : null;
       return last && { from: last.note, to: respell(last.note, last.key, to) };
     });
-    return { key: to, at, pivots: pivots.some(Boolean) ? pivots : null, boxAbove };
+    return { key: to, text, at, pivots: pivots.some(Boolean) ? pivots : null, boxAbove };
   });
 }

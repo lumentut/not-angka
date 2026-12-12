@@ -1,3 +1,4 @@
+import type { KeyMode } from "../notation/keys";
 import type { PageElement } from "./elements";
 
 /**
@@ -309,6 +310,8 @@ export type PageLayout = {
 };
 export type ScoreSettings = {
   key: string;
+  /** "minor": written "la = …", the "la" of `key` (absent or "major": "do = `key`"). */
+  key_mode?: KeyMode;
   time: string;
   tempo: number;
   tempo_marking: string;

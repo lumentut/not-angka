@@ -15,6 +15,7 @@ export function createInfoLine(doc: Document, { view }: Pick<LoadedScore, "view"
     pages: 1,
     title: singleLine(meta.title),
     key: meta.key,
+    keyMode: meta.keyMode,
     time: meta.time,
     tempo: formatTempo(meta.tempo, meta.tempoMarking),
   };
