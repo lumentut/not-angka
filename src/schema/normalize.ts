@@ -107,6 +107,7 @@ function settingsOf(settings: SettingsJson = {}): ScoreSettings {
     tempo: settings.tempo ?? 96,
     tempo_marking: settings.tempo_marking ?? "",
     ...(settings.pickup ? { pickup: settings.pickup } : {}),
+    ...(settings.style_profile ? { style_profile: settings.style_profile } : {}),
     paper: settings.paper ?? DEFAULT_PAPER,
     page: pageOf(settings.page),
   };

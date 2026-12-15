@@ -15,6 +15,7 @@ A score is `{ title?, subtitle?, settings?, measures, parts }`. Every field mark
 | `tempo_marking` | Text shown with the tempo, such as `"Allegro"`                                                                                                                                    | none                     |
 | `pickup`        | Ticks the first bar holds when the song starts before beat one                                                                                                                    | `0`                      |
 | `paper`         | `"a4"`, `"letter"`, `"f4"` or `"legal"`                                                                                                                                           | `"a4"`                   |
+| `style_profile` | `"classical"` writes chords as Roman numerals                                                                                                                                     | none                     |
 | `page`          | Layout: see **Page layout** below. Any part of it may be given. | A4 portrait, 15 px notes |
 
 **`measures[]`** (one per bar; every field optional)
