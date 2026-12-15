@@ -14,6 +14,8 @@ npm run dev         # rebuild dist/esm on change
 
 ## Rules
 
+- **Chords are stored as symbols.** A score whose `style_profile` is Classical is drawn with Roman numerals (`notation/numerals.ts`,
+  the same tables as the app's harmonic analysis); layouts take `chordNotation` from `PageMeta`.
 - **Nothing from a host application.** No `@/`, React, Next or API client; `npm run typecheck` compiles the library
   alone to prove it. Needing something from a host means it belongs here, or is injected.
 - **This is the one copy** of the score schema, layout, renderers, SVG writer, cursor marks, playback

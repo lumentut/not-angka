@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+**Added**
+
+- Chord symbols as Roman numerals: a score whose `settings.style_profile` is `"classical"` is drawn with numerals and
+  figured bass in the key in force ("V⁶₅", "V7/V"; a minor key counts from its "la"). The chords stay stored as symbols.
+
 ## 0.1.7
 
 **Added**

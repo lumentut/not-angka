@@ -14,6 +14,7 @@ import { layoutArcs, type Arc } from "./arcs";
 import { directionBoxes, layoutDirections, type SystemDirections } from "./directions";
 import { elementBoxes, type ElementBox } from "./elementBoxes";
 import { layoutLyrics, type SystemLyrics } from "./lyricsLayout";
+import { labelledChords, type ChordNotation } from "../notation/numerals";
 import { layoutMarkings, type SystemMarkings } from "./markings";
 import { keyMarksOf } from "./keyMarks";
 import type { KeyMode } from "../notation/keys";
@@ -56,6 +57,8 @@ export type Page = { systems: PlacedSystem[] };
 export type LayoutInput = { music: ScoreMusic; time: string; pickup?: number; lyrics?: LyricStyle; key?: string;
   /** "minor": key changes are written by their "la". */
   keyMode?: KeyMode;
+  /** How chord symbols are written ("symbol" when left out). */
+  chordNotation?: ChordNotation;
   /** Space between parts in px at the base note size (`PageLayout.part_spacing`). */
   partSpacing?: number;
 };
@@ -81,9 +84,10 @@ const partsWithMusic = (music: ScoreMusic): Set<number> =>
 
 /** Systems of the score at a given width, before they are put on pages (PRD FR-064). */
 export function layoutSystems(
-  { music, time, pickup = 0, lyrics: style = DEFAULT_LYRICS, key = "C", keyMode, partSpacing }: LayoutInput,
+  { music: score, time, pickup = 0, lyrics: style = DEFAULT_LYRICS, key = "C", keyMode, chordNotation = "symbol", partSpacing }: LayoutInput,
   width: number,
 ): { systems: (Omit<PlacedSystem, "y" | "scale">)[]; plans: SystemPlan[] } {
+  const music = labelledChords(score, chordNotation, key, keyMode);
   const frames = framesOf(music, time, pickup);
   const keyMarks = keyMarksOf(music, key, keyMode);
   const left = musicLeft(music);

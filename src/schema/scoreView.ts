@@ -1,3 +1,4 @@
+import { chordNotationOf } from "../notation/numerals";
 import { DEFAULT_PAPER } from "../geometry/paper";
 import { DEFAULT_PAGE_LAYOUT, pageSetup, type PageSetup } from "../geometry/pageSetup";
 import type { PageMeta } from "./pageMeta";
@@ -24,6 +25,7 @@ export function scoreViewOf(score: ScoreInput): ScoreView {
       subtitle: score.subtitle.trim(),
       key: settings.key,
       ...(settings.key_mode === "minor" ? { keyMode: settings.key_mode } : {}),
+      ...(chordNotationOf(settings.style_profile) === "numeral" ? { chordNotation: "numeral" as const } : {}),
       time: settings.time,
       pickup: settings.pickup ?? 0,
       tempo: clampTempo(settings.tempo),

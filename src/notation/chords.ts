@@ -33,9 +33,9 @@ export function parseChord(text: string): ChordSpelling | null {
 const noteText = ({ root, accidental }: ChordNote): string =>
   `${root}${accidental ? ACCIDENTAL_TEXT[accidental] : ""}`;
 
-/** How a chord is written above the music: "G/B", "Bbm7b5". */
-export const chordText = (chord: ChordSpelling): string =>
-  `${noteText(chord)}${chord.quality}${chord.bass ? `/${noteText(chord.bass)}` : ""}`;
+/** How a chord is written above the music: "G/B", "Bbm7b5", or the `label` given for drawing it. */
+export const chordText = (chord: ChordSpelling & { label?: string }): string =>
+  chord.label ?? `${noteText(chord)}${chord.quality}${chord.bass ? `/${noteText(chord.bass)}` : ""}`;
 
 /** The bar's chord at `at`, if any. */
 export const chordAt = (chords: readonly Chord[] | undefined, at: number): Chord | undefined =>
