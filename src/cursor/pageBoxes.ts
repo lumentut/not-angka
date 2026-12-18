@@ -31,11 +31,12 @@ export function findBox(
   return null;
 }
 
-/** Where the chord editor opens for a chord at `at` in a bar, whether or not it has one yet. */
+/** Where the chord editor opens for a chord at `at` in a bar, whether or not it has one yet (`exact`: over the note that starts at `at`, not its beat). */
 export function chordSlot(
   pages: readonly Page[],
   measureId: string,
   at: number,
+  exact = false,
 ): { pageIndex: number; box: ElementBox } | null {
   for (const [pageIndex, page] of pages.entries())
     for (const system of page.systems) {
@@ -43,7 +44,8 @@ export function chordSlot(
       if (!bounds) continue;
       const width = 72 / system.scale; // the editor keeps its page size at any note size
       const height = 20 / system.scale;
-      const x = beatX(bounds, at);
+      // a chord snaps to its beat; `exact` keeps an off-beat note's own place (a label over that note)
+      const x = (exact && bounds.centers.get(at)) || beatX(bounds, at);
       const slot: ElementBox = {
         key: targetKey({ kind: "chord", measureId, at }),
         x: x - width / 2,
